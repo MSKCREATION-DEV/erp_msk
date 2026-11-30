@@ -11,6 +11,7 @@ export const SV_GED_ENTITY = {
   INVOICE: "sv_invoice",
   CONTRACT: "sv_contract",
   EXPENSE: "sv_expense_invoice",
+  EXPENSE_PAYMENT: "sv_expense_payment",
   ABSENCE: "sv_absence",
 } as const;
 
@@ -495,6 +496,121 @@ export async function uploadSvExpenseBytes(opts: {
     data: { gedDocumentId: doc.id },
   });
   return { documentId: doc.id };
+}
+
+export type SvGedDocBrief = {
+  id: string;
+  originalName: string;
+  mime: string;
+  size: number;
+};
+
+/**
+ * Reçu / preuve de paiement d’une charge.
+ *
+ * Liens GED (canonical) :
+ * - `sv_expense_payment` → propriétaire du reçu (ligne paiement)
+ * - `sv_expense_invoice` → dossier / inventaire de la charge (sans écraser
+ *   `gedDocumentId` = facture fournisseur)
+ *
+ * Dossier storage = même arborescence charges que la facture
+ * (`…/charges/{orange|edm|…}/recu_…`).
+ */
+export async function uploadSvExpensePaymentReceiptBytes(opts: {
+  expenseId: string;
+  paymentId: string;
+  category: string;
+  originalName: string;
+  mime: string;
+  bytes: Buffer;
+  createdById: string;
+}): Promise<{ documentId: string }> {
+  const folder = await ensureSvChargesFolder({
+    category: opts.category,
+    createdById: opts.createdById,
+  });
+  const safe = storageSafeName(opts.originalName);
+  const storagePath = `${folder.path.replace(/^\//, "")}/recu_${opts.paymentId.slice(-8)}_${Date.now()}_${safe}`;
+  await uploadGedObject(storagePath, opts.bytes, opts.mime, { upsert: true });
+  const checksum = createHash("sha256").update(opts.bytes).digest("hex");
+  const doc = await prisma.document.create({
+    data: {
+      folderId: folder.id,
+      storagePath,
+      originalName: opts.originalName,
+      mime: opts.mime,
+      size: opts.bytes.byteLength,
+      checksum,
+      createdById: opts.createdById,
+      links: {
+        create: [
+          {
+            entityType: SV_GED_ENTITY.EXPENSE_PAYMENT,
+            entityId: opts.paymentId,
+          },
+          {
+            entityType: SV_GED_ENTITY.EXPENSE,
+            entityId: opts.expenseId,
+          },
+        ],
+      },
+    },
+  });
+  return { documentId: doc.id };
+}
+
+/** Reçus liés à une liste de paiements charge (fiche détail). */
+export async function listSvExpensePaymentReceipts(paymentIds: string[]) {
+  const empty = new Map<string, SvGedDocBrief>();
+  if (paymentIds.length === 0) return empty;
+
+  const links = await prisma.documentLink.findMany({
+    where: {
+      entityType: SV_GED_ENTITY.EXPENSE_PAYMENT,
+      entityId: { in: paymentIds },
+      document: { status: "ACTIVE", softDeletedAt: null },
+    },
+    include: {
+      document: {
+        select: {
+          id: true,
+          originalName: true,
+          mime: true,
+          size: true,
+        },
+      },
+    },
+    orderBy: { document: { createdAt: "desc" } },
+  });
+
+  const byPayment = new Map<string, SvGedDocBrief>();
+  for (const link of links) {
+    if (!byPayment.has(link.entityId)) {
+      byPayment.set(link.entityId, link.document);
+    }
+  }
+  return byPayment;
+}
+
+/**
+ * Facture fournisseur primaire d’une charge.
+ * Préfère `gedDocumentId` ; ignore les reçus de paiement (même liés EXPENSE).
+ */
+export function resolveSvExpenseInvoiceDocument(opts: {
+  gedDocumentId: string | null;
+  expenseLinks: { document: SvGedDocBrief }[];
+  receiptDocumentIds: Set<string>;
+}): SvGedDocBrief | null {
+  if (opts.gedDocumentId) {
+    const pinned = opts.expenseLinks.find(
+      (l) => l.document.id === opts.gedDocumentId,
+    );
+    if (pinned) return pinned.document;
+  }
+  const invoiceOnly = opts.expenseLinks.find(
+    (l) => !opts.receiptDocumentIds.has(l.document.id),
+  );
+  return invoiceOnly?.document ?? null;
 }
 
 /**

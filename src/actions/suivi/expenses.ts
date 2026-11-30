@@ -12,7 +12,11 @@ import {
   inferAccountKindFromPaymentMethod,
 } from "@/lib/suivi/accounts";
 import { SV_COUNTRY_DEFAULT } from "@/lib/suivi/country";
-import { uploadSvExpenseBytes } from "@/lib/suivi/ged";
+import {
+  SV_GED_ENTITY,
+  uploadSvExpenseBytes,
+  uploadSvExpensePaymentReceiptBytes,
+} from "@/lib/suivi/ged";
 import {
   parseExpenseDocument,
   type ExpenseOcrFields,
@@ -283,8 +287,53 @@ export async function recordSvExpensePayment(
   const paidAt = parseOptionalDate(parsed.data.paidAt);
   if (!paidAt) return { ok: false, error: "Date de paiement invalide." };
 
+  const wantMirror =
+    parsed.data.mirrorMovement === "1" &&
+    (hasPermission(user, "sv.movements.manage") || user.isSuperAdmin);
+
+  // Pool Prisma max=1 : résoudre le compte HORS transaction interactive
+  // (sinon deadlock / timeout → « Enregistrement du paiement impossible »).
+  let mirrorAccountId: string | null = null;
+  if (wantMirror) {
+    try {
+      const account = await getSvAccountByKind(
+        inferAccountKindFromPaymentMethod(parsed.data.method),
+        prisma,
+        SV_COUNTRY_DEFAULT,
+      );
+      mirrorAccountId = account.id;
+    } catch (e) {
+      console.error("[recordSvExpensePayment] compte trésorerie", e);
+      return {
+        ok: false,
+        error: "Compte de trésorerie introuvable pour ce mode de paiement.",
+      };
+    }
+  }
+
+  const receipt = formData.get("receipt");
+  let receiptBytes: Buffer | null = null;
+  let receiptName: string | null = null;
+  let receiptMime: string | null = null;
+  if (receipt instanceof File && receipt.size > 0) {
+    if (receipt.size > MAX_UPLOAD_BYTES) {
+      return { ok: false, error: "Reçu trop volumineux (max 12 Mo)." };
+    }
+    const mime = receipt.type || "application/octet-stream";
+    if (!ALLOWED_MIME.has(mime)) {
+      return {
+        ok: false,
+        error: "Type de reçu non autorisé (PDF ou image).",
+      };
+    }
+    receiptBytes = Buffer.from(await receipt.arrayBuffer());
+    receiptName = receipt.name;
+    receiptMime = mime;
+  }
+
+  let paymentId: string;
   try {
-    await prisma.$transaction(async (tx) => {
+    paymentId = await prisma.$transaction(async (tx) => {
       const payment = await tx.svExpensePayment.create({
         data: {
           invoiceId: invoice.id,
@@ -306,16 +355,8 @@ export async function recordSvExpensePayment(
         data: { amountPaid, status },
       });
 
-      if (parsed.data.mirrorMovement === "1") {
-        if (!hasPermission(user, "sv.movements.manage") && !user.isSuperAdmin) {
-          return;
-        }
+      if (mirrorAccountId) {
         // Charges hors scope pays V1 → miroir cash toujours Mali (jamais Togo).
-        const account = await getSvAccountByKind(
-          inferAccountKindFromPaymentMethod(parsed.data.method),
-          prisma,
-          SV_COUNTRY_DEFAULT,
-        );
         await tx.svCashMovement.create({
           data: {
             movedAt: paidAt,
@@ -328,7 +369,7 @@ export async function recordSvExpensePayment(
             beneficiary: invoice.vendorName,
             paymentMethod: parsed.data.method || null,
             reference: parsed.data.reference || null,
-            accountId: account.id,
+            accountId: mirrorAccountId,
             countsTowardBalance: countsTowardBalanceForDate(paidAt),
             linkedExpenseInvoiceId: invoice.id,
             linkedExpensePaymentId: payment.id,
@@ -336,9 +377,31 @@ export async function recordSvExpensePayment(
           },
         });
       }
+
+      return payment.id;
     });
-  } catch {
+  } catch (e) {
+    console.error("[recordSvExpensePayment]", e);
     return { ok: false, error: "Enregistrement du paiement impossible." };
+  }
+
+  let flash = "Paiement enregistré.";
+  if (receiptBytes && receiptName && receiptMime) {
+    try {
+      await uploadSvExpensePaymentReceiptBytes({
+        expenseId: invoice.id,
+        paymentId,
+        category: invoice.category,
+        originalName: receiptName,
+        mime: receiptMime,
+        bytes: receiptBytes,
+        createdById: user.id,
+      });
+    } catch (e) {
+      console.error("[recordSvExpensePayment] reçu GED", e);
+      flash =
+        "Paiement enregistré. Le reçu n’a pas pu être classé en GED — réessayez depuis la fiche.";
+    }
   }
 
   revalidatePath(`/suivi/charges/${invoice.id}`);
@@ -346,8 +409,76 @@ export async function recordSvExpensePayment(
   revalidatePath("/suivi/mouvements");
   revalidatePath("/suivi/comptes");
   revalidatePath("/suivi");
+  return redirectWithFlash(`/suivi/charges/${invoice.id}`, flash);
+}
+
+/**
+ * Attache un reçu GED à un paiement déjà enregistré (sans reçu).
+ * Lié à `sv_expense_payment` + inventaire `sv_expense_invoice` (pas
+ * d’écrasement de la facture `gedDocumentId`).
+ */
+export async function attachSvExpensePaymentReceipt(
+  paymentId: string,
+  formData: FormData,
+): Promise<SvExpenseActionState> {
+  const user = await requireUser();
+  if (!hasPermission(user, "sv.expenses.manage") && !user.isSuperAdmin) {
+    return { ok: false, error: "Permission refusée." };
+  }
+
+  const payment = await prisma.svExpensePayment.findUnique({
+    where: { id: paymentId },
+    include: {
+      invoice: { select: { id: true, category: true, status: true } },
+    },
+  });
+  if (!payment || payment.invoice.status === "ANNULEE") {
+    return { ok: false, error: "Paiement introuvable." };
+  }
+
+  const existing = await prisma.documentLink.findFirst({
+    where: {
+      entityType: SV_GED_ENTITY.EXPENSE_PAYMENT,
+      entityId: payment.id,
+      document: { status: "ACTIVE", softDeletedAt: null },
+    },
+    select: { id: true },
+  });
+  if (existing) {
+    return { ok: false, error: "Ce paiement a déjà un reçu en GED." };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size <= 0) {
+    return { ok: false, error: "Choisissez un PDF ou une image du reçu." };
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: "Reçu trop volumineux (max 12 Mo)." };
+  }
+  const mime = file.type || "application/octet-stream";
+  if (!ALLOWED_MIME.has(mime)) {
+    return { ok: false, error: "Type non autorisé (PDF ou image)." };
+  }
+
+  try {
+    await uploadSvExpensePaymentReceiptBytes({
+      expenseId: payment.invoice.id,
+      paymentId: payment.id,
+      category: payment.invoice.category,
+      originalName: file.name,
+      mime,
+      bytes: Buffer.from(await file.arrayBuffer()),
+      createdById: user.id,
+    });
+  } catch (e) {
+    console.error("[attachSvExpensePaymentReceipt]", e);
+    return { ok: false, error: "Classement du reçu en GED impossible." };
+  }
+
+  revalidatePath(`/suivi/charges/${payment.invoice.id}`);
+  revalidatePath("/suivi/charges");
   return redirectWithFlash(
-    `/suivi/charges/${invoice.id}`,
-    "Paiement enregistré.",
+    `/suivi/charges/${payment.invoice.id}`,
+    "Reçu classé en GED.",
   );
 }

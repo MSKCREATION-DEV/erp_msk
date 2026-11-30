@@ -13,7 +13,7 @@ Branche de travail : `dev`.
 | Route app | `/guides` |
 | Contenu source | `src/lib/guides/` (TypeScript typé + Zod) |
 | Manuels techniques | `docs/manuels/` (référence éditoriale) |
-| Dernière mise à jour | 2026-11-26 (Studio chrome document + Charte liée Playground) |
+| Dernière mise à jour | 2026-11-30 (Paiement charge : fix deadlock + reçu GED) |
 
 ### Légende statuts documentaires
 
@@ -196,6 +196,17 @@ créer · consulter · suivre · transformer · demander · dépanner — à ét
 ---
 
 ## 8. Changelog
+
+### 2026-11-30 — Charges : paiement + GED facture / reçu
+
+| | |
+|---|---|
+| Quoi | Fix paiement (compte hors `$transaction`, pool max=1). UX paiement : dropzone reçu, panneau aplati. GED clarifiée : **facture** = `gedDocumentId` / lien `sv_expense_invoice` ; **reçu** = lien `sv_expense_payment` + inventaire charge (sans écraser la facture). Fiche : lignes paiement + section « Pièces GED » ; ajout reçu a posteriori (modal). |
+| Pourquoi | Prod : paiement impossible ; pas de scan reçu ; risque de confondre reçu et facture dans le bandeau. |
+| Fichiers | `actions/suivi/expenses.ts`, `invoices.ts`, `lib/suivi/ged.ts`, `expense-payment-*.tsx`, `expense-detail-actions.tsx`, `charges/[id]/page.tsx`, ce suivi |
+| Statut doc | Procédure paiement charge → **`to_validate`** |
+| Routes | `/suivi/charges/[id]` |
+| Dette | Aucune sur le parcours reçu (création + a posteriori) |
 
 ### 2026-11-26 — Stocks Togo — inventaire terrain (16 articles)
 

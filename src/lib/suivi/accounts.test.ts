@@ -3,6 +3,7 @@ import {
   accountBalanceFromMoves,
   countsTowardBalanceForDate,
   formatSvBaselineDateFr,
+  getSvAccountByKind,
   inferAccountKindFromPaymentMethod,
   SV_ACCOUNT_BASELINE_AT,
   SV_ACCOUNT_BASELINE_BALANCES,
@@ -79,5 +80,16 @@ assert.equal(inferAccountKindFromPaymentMethod("Chèque 117"), "BANK");
 assert.equal(SV_COUNTRY_DEFAULT, "MALI");
 assert.equal(SV_ACCOUNT_BASELINE_COUNTRY, "MALI");
 assert.equal(SV_COUNTRY_DEFAULT, SV_ACCOUNT_BASELINE_COUNTRY);
+
+/**
+ * Garde-fou process : getSvAccountByKind / ensureSvAccounts doit tourner
+ * HORS `$transaction` interactive (pool Prisma max=1 → deadlock sinon).
+ * Réf. fix recordSvExpensePayment / recordSvPayment 2026-11-30.
+ */
+assert.equal(
+  typeof getSvAccountByKind,
+  "function",
+  "getSvAccountByKind doit rester exporté pour résolution pré-transaction",
+);
 
 console.log("ok suivi accounts");

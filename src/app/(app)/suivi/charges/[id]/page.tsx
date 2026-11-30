@@ -1,13 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, CalendarClock, Hash, Layers } from "lucide-react";
+import {
+  Building2,
+  CalendarClock,
+  FileText,
+  Hash,
+  Layers,
+  Receipt,
+} from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/rbac/resolve";
 import { requireSvPermission } from "@/lib/suivi/access";
 import { prisma } from "@/lib/prisma";
 import { invoiceReste } from "@/lib/suivi/balances";
-import { listSvLinkedDocuments, SV_GED_ENTITY } from "@/lib/suivi/ged";
+import {
+  listSvExpensePaymentReceipts,
+  listSvLinkedDocuments,
+  resolveSvExpenseInvoiceDocument,
+  SV_GED_ENTITY,
+} from "@/lib/suivi/ged";
+import { SvGedDocActions } from "@/components/suivi/ged-doc-actions";
 import {
   formatSvXof,
   SV_EXPENSE_CATEGORY_LABEL,
@@ -24,6 +37,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { SvExpenseDetailActions } from "@/components/suivi/expense-detail-actions";
+import { SvExpensePaymentReceiptModal } from "@/components/suivi/expense-payment-receipt-modal";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
 
 export const metadata: Metadata = { title: "Charge · Suivi" };
@@ -54,11 +68,28 @@ export default async function SuiviChargeDetailPage({
   const canPay =
     hasPermission(user, "sv.expenses.manage") || user.isSuperAdmin;
 
+  const paymentReceipts = await listSvExpensePaymentReceipts(
+    invoice.payments.map((p) => p.id),
+  );
+  const receiptDocumentIds = new Set(
+    [...paymentReceipts.values()].map((d) => d.id),
+  );
   const gedLinks = await listSvLinkedDocuments({
     entityType: SV_GED_ENTITY.EXPENSE,
     entityId: invoice.id,
   });
-  const primaryGed = gedLinks[0]?.document ?? null;
+  const primaryGed = resolveSvExpenseInvoiceDocument({
+    gedDocumentId: invoice.gedDocumentId,
+    expenseLinks: gedLinks,
+    receiptDocumentIds,
+  });
+  const receiptRows = invoice.payments
+    .map((p) => {
+      const doc = paymentReceipts.get(p.id);
+      if (!doc) return null;
+      return { payment: p, doc };
+    })
+    .filter((r): r is NonNullable<typeof r> => r !== null);
 
   const history = await prisma.svExpenseInvoice.findMany({
     where: {
@@ -253,32 +284,139 @@ export default async function SuiviChargeDetailPage({
         <Surface className="overflow-hidden p-0">
           <div className="border-b border-msk-ink/6 px-4 py-3">
             <h2 className="text-sm font-semibold">Paiements</h2>
+            <p className="mt-0.5 text-xs text-msk-ink/45">
+              Chaque reçu est lié à son paiement et à cette charge en GED
+            </p>
           </div>
           {invoice.payments.length === 0 ? (
             <p className="p-4 text-sm text-msk-ink/45">Aucun paiement.</p>
           ) : (
             <ul className="divide-y divide-msk-ink/6">
-              {invoice.payments.map((p) => (
-                <li
-                  key={p.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                >
-                  <div>
-                    <p className="font-medium tabular-nums">
-                      {formatSvXof(p.amount)}
-                    </p>
-                    <p className="text-xs text-msk-ink/50">
-                      {fmtDate(p.paidAt)}
-                      {p.method ? ` · ${p.method}` : ""}
-                      {p.reference ? ` · ${p.reference}` : ""}
-                    </p>
-                  </div>
-                </li>
-              ))}
+              {invoice.payments.map((p) => {
+                const receipt = paymentReceipts.get(p.id);
+                const amountLabel = `${formatSvXof(p.amount)} · ${fmtDate(p.paidAt)}`;
+                return (
+                  <li
+                    key={p.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium tabular-nums">
+                        {formatSvXof(p.amount)}
+                      </p>
+                      <p className="text-xs text-msk-ink/50">
+                        {fmtDate(p.paidAt)}
+                        {p.method ? ` · ${p.method}` : ""}
+                        {p.reference ? ` · ${p.reference}` : ""}
+                      </p>
+                    </div>
+                    {receipt ? (
+                      <div className="inline-flex max-w-full shrink-0 items-center gap-2 rounded-lg border border-msk-ink/10 bg-msk-chalk/40 px-2 py-1.5">
+                        <Receipt
+                          className="size-3.5 shrink-0 text-msk-blue"
+                          aria-hidden
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-medium uppercase tracking-caps text-msk-ink/40">
+                            Reçu
+                          </p>
+                          <p className="max-w-36 truncate text-xs text-msk-ink/70">
+                            {receipt.originalName}
+                          </p>
+                        </div>
+                        <SvGedDocActions
+                          documentId={receipt.id}
+                          originalName={receipt.originalName}
+                          mime={receipt.mime}
+                          size={receipt.size}
+                          compact
+                        />
+                      </div>
+                    ) : canPay ? (
+                      <SvExpensePaymentReceiptModal
+                        paymentId={p.id}
+                        amountLabel={amountLabel}
+                      />
+                    ) : (
+                      <span className="text-xs text-msk-ink/40">Sans reçu</span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Surface>
       </div>
+
+      <Surface className="mt-5 overflow-hidden p-0">
+        <div className="border-b border-msk-ink/6 px-4 py-3">
+          <h2 className="text-sm font-semibold">Pièces GED</h2>
+          <p className="mt-0.5 text-xs text-msk-ink/45">
+            Facture fournisseur et reçus de paiement classés sur cette charge
+          </p>
+        </div>
+        {!primaryGed && receiptRows.length === 0 ? (
+          <p className="p-4 text-sm text-msk-ink/45">
+            Aucune pièce jointe pour l’instant.
+          </p>
+        ) : (
+          <ul className="divide-y divide-msk-ink/6">
+            {primaryGed ? (
+              <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <FileText
+                    className="mt-0.5 size-4 shrink-0 text-msk-blue"
+                    aria-hidden
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-medium uppercase tracking-caps text-msk-ink/40">
+                      Facture fournisseur
+                    </p>
+                    <p className="truncate font-medium text-msk-ink">
+                      {primaryGed.originalName}
+                    </p>
+                  </div>
+                </div>
+                <SvGedDocActions
+                  documentId={primaryGed.id}
+                  originalName={primaryGed.originalName}
+                  mime={primaryGed.mime}
+                  size={primaryGed.size}
+                  compact
+                />
+              </li>
+            ) : null}
+            {receiptRows.map(({ payment: p, doc }) => (
+              <li
+                key={`receipt-${p.id}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+              >
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <Receipt
+                    className="mt-0.5 size-4 shrink-0 text-msk-blue"
+                    aria-hidden
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-medium uppercase tracking-caps text-msk-ink/40">
+                      Reçu · {formatSvXof(p.amount)} · {fmtDate(p.paidAt)}
+                    </p>
+                    <p className="truncate font-medium text-msk-ink">
+                      {doc.originalName}
+                    </p>
+                  </div>
+                </div>
+                <SvGedDocActions
+                  documentId={doc.id}
+                  originalName={doc.originalName}
+                  mime={doc.mime}
+                  size={doc.size}
+                  compact
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Surface>
 
       <Surface className="mt-5 overflow-hidden p-0">
         <div className="border-b border-msk-ink/6 px-4 py-3">

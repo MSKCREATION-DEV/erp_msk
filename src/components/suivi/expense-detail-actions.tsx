@@ -17,6 +17,7 @@ type GedDoc = {
 /**
  * Actions fiche charge — pattern Commercial / list-actions :
  * CTA compacts ; paiement en panneau (pas de formulaire toujours ouvert).
+ * `ged` = facture fournisseur (pas un reçu de paiement).
  */
 export function SvExpenseDetailActions({
   invoiceId,
@@ -48,19 +49,25 @@ export function SvExpenseDetailActions({
         {ged ? (
           <div className="inline-flex items-center gap-2 rounded-lg border border-msk-ink/10 bg-white px-2 py-1">
             <FileText className="size-4 text-msk-blue" aria-hidden />
-            <span className="max-w-48 truncate text-xs text-msk-ink/60">
-              {ged.originalName}
-            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium uppercase tracking-caps text-msk-ink/40">
+                Facture
+              </p>
+              <p className="max-w-48 truncate text-xs text-msk-ink/70">
+                {ged.originalName}
+              </p>
+            </div>
             <SvGedDocActions
               documentId={ged.id}
               originalName={ged.originalName}
               mime={ged.mime}
               size={ged.size}
+              compact
             />
           </div>
         ) : (
           <span className="inline-flex h-9 items-center rounded-lg border border-dashed border-msk-ink/15 px-3 text-xs text-msk-ink/45">
-            Pas de justificatif GED
+            Pas de facture en GED
           </span>
         )}
         {reste <= 0 && canPay ? (

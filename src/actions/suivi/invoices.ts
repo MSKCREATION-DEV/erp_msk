@@ -180,6 +180,29 @@ export async function recordSvPayment(
     return { ok: false, error: "Date de paiement invalide." };
   }
 
+  const wantMirror =
+    parsed.data.mirrorMovement === "1" &&
+    (hasPermission(user, "sv.movements.manage") || user.isSuperAdmin);
+
+  // Pool Prisma max=1 : résoudre le compte HORS transaction interactive.
+  let mirrorAccountId: string | null = null;
+  if (wantMirror) {
+    try {
+      const account = await getSvAccountByKind(
+        inferAccountKindFromPaymentMethod(parsed.data.method),
+        prisma,
+        SV_COUNTRY_DEFAULT,
+      );
+      mirrorAccountId = account.id;
+    } catch (e) {
+      console.error("[recordSvPayment] compte trésorerie", e);
+      return {
+        ok: false,
+        error: "Compte de trésorerie introuvable pour ce mode de paiement.",
+      };
+    }
+  }
+
   try {
     await prisma.$transaction(async (tx) => {
       const payment = await tx.svPayment.create({
@@ -204,16 +227,8 @@ export async function recordSvPayment(
       });
 
       // Décision E — miroir paiement → mouvement IN (optionnel, défaut ON)
-      if (parsed.data.mirrorMovement === "1") {
-        if (!hasPermission(user, "sv.movements.manage") && !user.isSuperAdmin) {
-          return;
-        }
+      if (mirrorAccountId) {
         // Factures clients hors scope pays V1 → miroir cash toujours Mali (jamais Togo).
-        const account = await getSvAccountByKind(
-          inferAccountKindFromPaymentMethod(parsed.data.method),
-          prisma,
-          SV_COUNTRY_DEFAULT,
-        );
         await tx.svCashMovement.create({
           data: {
             movedAt: paidAt,
@@ -223,7 +238,7 @@ export async function recordSvPayment(
             description: `Paiement facture ${invoice.number ?? invoice.id}`,
             paymentMethod: parsed.data.method || null,
             reference: parsed.data.reference || null,
-            accountId: account.id,
+            accountId: mirrorAccountId,
             linkedClientId: invoice.clientId,
             linkedInvoiceId: invoice.id,
             linkedPaymentId: payment.id,
@@ -233,7 +248,8 @@ export async function recordSvPayment(
         });
       }
     });
-  } catch {
+  } catch (e) {
+    console.error("[recordSvPayment]", e);
     return { ok: false, error: "Enregistrement paiement impossible." };
   }
 
