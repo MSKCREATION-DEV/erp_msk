@@ -9,6 +9,7 @@ import {
   formatAbsencePeriodFr,
   formatSvTimeFr,
   isSvAbsencePartial,
+  normalizeSvTimeInput,
   parseSvAbsenceSchedule,
   parseSvDateOnly,
   statusAfterJustification,
@@ -112,5 +113,21 @@ if (full.ok) {
 }
 
 assert.equal(formatSvTimeFr(combineSvDateTime("2026-11-30", "12:00")), "12 h 00");
+
+assert.equal(normalizeSvTimeInput("12:00"), "12:00");
+assert.equal(normalizeSvTimeInput("12:00:00"), "12:00");
+assert.equal(normalizeSvTimeInput("9:05"), "09:05");
+assert.equal(normalizeSvTimeInput("bad"), null);
+assert.ok(combineSvDateTime("2026-11-30", "12:00:00"));
+assert.equal(
+  parseSvAbsenceSchedule({
+    spanKind: "PARTIAL",
+    startDate: "2026-11-30",
+    endDate: "2026-11-30",
+    startTime: "12:00:00",
+    endTime: "17:00:00",
+  }).ok,
+  true,
+);
 
 console.log("ok — suivi hr helpers");

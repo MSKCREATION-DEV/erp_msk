@@ -191,6 +191,20 @@ export default async function SuiviAbsenceDetailPage({
                 {absence.employee.department ?? "—"}
               </dd>
             </div>
+            <div>
+              <dt className="text-xs uppercase tracking-caps text-msk-ink/45">
+                Type
+              </dt>
+              <dd className="mt-0.5">
+                {partial ? "Partie de journée" : "Journée(s) entière(s)"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-caps text-msk-ink/45">
+                Période
+              </dt>
+              <dd className="mt-0.5 tabular-nums">{periodLabel}</dd>
+            </div>
             <div className="sm:col-span-2">
               <dt className="text-xs uppercase tracking-caps text-msk-ink/45">
                 Précision

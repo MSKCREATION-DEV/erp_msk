@@ -15,6 +15,7 @@ import { OptionPickerSingle } from "@/components/ui/option-picker-modal";
 import type { OptionPickerItem } from "@/components/ui/option-picker-modal";
 import { useActionStateToast } from "@/hooks/use-action-state-toast";
 import { useSafeStep } from "@/hooks/use-safe-step";
+import { normalizeSvTimeInput } from "@/lib/suivi/hr";
 import { cn } from "@/lib/utils";
 
 type Initial = {
@@ -272,7 +273,10 @@ export function SvLateForm({
                   type="time"
                   className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm"
                   value={expectedTime}
-                  onChange={(e) => setExpectedTime(e.target.value)}
+                  onChange={(e) => {
+                    const n = normalizeSvTimeInput(e.target.value);
+                    setExpectedTime(n ?? e.target.value);
+                  }}
                   disabled={pending}
                   tabIndex={showHoraire ? undefined : -1}
                 />
@@ -286,7 +290,10 @@ export function SvLateForm({
                   type="time"
                   className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm"
                   value={arrivedTime}
-                  onChange={(e) => setArrivedTime(e.target.value)}
+                  onChange={(e) => {
+                    const n = normalizeSvTimeInput(e.target.value);
+                    setArrivedTime(n ?? e.target.value);
+                  }}
                   disabled={pending}
                   tabIndex={showHoraire ? undefined : -1}
                 />

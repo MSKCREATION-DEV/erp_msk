@@ -271,7 +271,7 @@ async function AbsencesResults({
                 searchParams={listParams}
               />
               <SortableTh
-                label="Début"
+                label="Du"
                 column="debut"
                 sort={sort.key}
                 dir={sort.dir}
@@ -280,7 +280,7 @@ async function AbsencesResults({
                 defaultDir="desc"
               />
               <SortableTh
-                label="Fin"
+                label="Au"
                 column="fin"
                 sort={sort.key}
                 dir={sort.dir}
@@ -333,15 +333,22 @@ async function AbsencesResults({
                   </td>
                   <td className="px-4 py-3 tabular-nums">
                     {partial && row.endTime ? (
-                      <p>{formatSvTimeFr(row.endTime)}</p>
+                      <>
+                        <p>{formatSvDateFr(row.endDate)}</p>
+                        <p className="text-xs text-msk-ink/45">
+                          {formatSvTimeFr(row.endTime)}
+                        </p>
+                      </>
                     ) : (
                       <p>{formatSvDateFr(row.endDate)}</p>
                     )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="tabular-nums">{duration}</p>
                     {partial ? (
-                      <p className="text-xs text-msk-ink/45">même jour</p>
+                      <p className="text-xs text-msk-ink/45">partiel</p>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">{duration}</td>
                   <td className="px-4 py-3">
                     {row.deductLeave ? (
                       <span className="text-xs font-medium text-msk-coral">

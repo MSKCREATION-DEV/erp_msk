@@ -22,6 +22,7 @@ import {
 } from "@/lib/suivi/labels";
 import {
   assertJustifiedRequiresGed,
+  normalizeSvTimeInput,
   SV_ABSENCE_JUSTIFIED_REQUIRES_GED,
   type SvAbsenceSpanKind,
 } from "@/lib/suivi/hr";
@@ -167,11 +168,13 @@ export function SvAbsenceForm({
         return false;
       }
       if (spanKind === "PARTIAL") {
-        if (!startTime || !endTime) {
+        const from = normalizeSvTimeInput(startTime);
+        const to = normalizeSvTimeInput(endTime);
+        if (!from || !to) {
           setStepError("Indiquez l’heure de début et l’heure de fin.");
           return false;
         }
-        if (endTime <= startTime) {
+        if (to <= from) {
           setStepError("L’heure de fin doit être après l’heure de début.");
           return false;
         }
@@ -464,9 +467,6 @@ export function SvAbsenceForm({
                   onChange={(v) => {
                     const next = v as SvAbsenceSpanKind;
                     setSpanKind(next);
-                    if (next === "PARTIAL" && startDate && !endDate) {
-                      setEndDate(startDate);
-                    }
                     if (next === "PARTIAL" && startDate) {
                       setEndDate(startDate);
                     }
@@ -569,7 +569,10 @@ export function SvAbsenceForm({
                   type="time"
                   className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm tabular-nums"
                   value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
+                  onChange={(e) => {
+                    const n = normalizeSvTimeInput(e.target.value);
+                    setStartTime(n ?? e.target.value);
+                  }}
                   disabled={pending}
                   tabIndex={
                     showDetails && spanKind === "PARTIAL" ? undefined : -1
@@ -585,7 +588,10 @@ export function SvAbsenceForm({
                   type="time"
                   className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm tabular-nums"
                   value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
+                  onChange={(e) => {
+                    const n = normalizeSvTimeInput(e.target.value);
+                    setEndTime(n ?? e.target.value);
+                  }}
                   disabled={pending}
                   tabIndex={
                     showDetails && spanKind === "PARTIAL" ? undefined : -1

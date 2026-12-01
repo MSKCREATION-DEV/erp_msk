@@ -37,18 +37,31 @@ export function parseSvDateOnly(raw: string): Date | null {
   return new Date(Date.UTC(y, mo - 1, d));
 }
 
-/** Combine date `YYYY-MM-DD` + heure `HH:mm` → Date (UTC wall). */
+/**
+ * Normalise `HH:mm` ou `HH:mm:ss` (certains navigateurs sur `<input type="time">`)
+ * → `HH:mm`, ou null si invalide.
+ */
+export function normalizeSvTimeInput(timeRaw: string): string | null {
+  const tm = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(timeRaw.trim());
+  if (!tm) return null;
+  const h = Number(tm[1]);
+  const min = Number(tm[2]);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+}
+
+/** Combine date `YYYY-MM-DD` + heure `HH:mm` (ou `HH:mm:ss`) → Date (UTC wall). */
 export function combineSvDateTime(
   dateRaw: string,
   timeRaw: string,
 ): Date | null {
   const day = parseSvDateOnly(dateRaw);
   if (!day) return null;
-  const tm = /^(\d{1,2}):(\d{2})$/.exec(timeRaw.trim());
-  if (!tm) return null;
-  const h = Number(tm[1]);
-  const min = Number(tm[2]);
-  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  const normalized = normalizeSvTimeInput(timeRaw);
+  if (!normalized) return null;
+  const [hs, ms] = normalized.split(":");
+  const h = Number(hs);
+  const min = Number(ms);
   return new Date(
     Date.UTC(
       day.getUTCFullYear(),

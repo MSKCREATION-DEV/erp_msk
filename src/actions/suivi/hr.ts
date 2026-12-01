@@ -37,8 +37,8 @@ const absenceSchema = z.object({
   spanKind: z.enum(["FULL", "PARTIAL"]).default("FULL"),
   startDate: z.string().min(1),
   endDate: z.string().min(1),
-  startTime: z.string().trim().max(8).optional().or(z.literal("")),
-  endTime: z.string().trim().max(8).optional().or(z.literal("")),
+  startTime: z.string().trim().max(12).optional().or(z.literal("")),
+  endTime: z.string().trim().max(12).optional().or(z.literal("")),
   deductLeave: z.enum(["0", "1"]).default("0"),
   deductLeaveNote: z.string().trim().max(1000).optional().or(z.literal("")),
   status: z.enum(SV_ABSENCE_STATUSES).optional(),
@@ -47,8 +47,8 @@ const absenceSchema = z.object({
 const lateSchema = z.object({
   employeeId: z.string().min(1, "Collaborateur obligatoire"),
   lateDate: z.string().min(1),
-  expectedTime: z.string().trim().max(8).optional().or(z.literal("")),
-  arrivedTime: z.string().min(1),
+  expectedTime: z.string().trim().max(12).optional().or(z.literal("")),
+  arrivedTime: z.string().trim().min(1).max(12),
   note: z.string().trim().max(2000).optional().or(z.literal("")),
 });
 
