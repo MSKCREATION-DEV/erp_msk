@@ -3133,6 +3133,10 @@ model SvAbsence {
   reasonNote      String?
   startDate       DateTime         @db.Date
   endDate         DateTime         @db.Date
+  /// Heure début (optionnel) — partie de journée ; null = journée(s) entière(s).
+  startTime       DateTime?
+  /// Heure fin (optionnel) — exige startTime ; même jour que startDate/endDate.
+  endTime         DateTime?
   /// Intention « déduire des congés » — tampon uniquement (pas de write RH).
   deductLeave     Boolean          @default(false)
   deductLeaveNote String?

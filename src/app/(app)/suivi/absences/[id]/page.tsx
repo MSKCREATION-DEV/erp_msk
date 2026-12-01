@@ -13,7 +13,12 @@ import {
   SV_ABSENCE_STATUS_TONE,
 } from "@/lib/suivi/labels";
 import { formatSvDateFr } from "@/lib/suivi/dashboard-stats";
-import { absenceDaySpan, employeeDisplayName } from "@/lib/suivi/hr";
+import {
+  employeeDisplayName,
+  formatAbsenceDuration,
+  formatAbsencePeriodFr,
+  isSvAbsencePartial,
+} from "@/lib/suivi/hr";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
@@ -50,7 +55,9 @@ export default async function SuiviAbsenceDetailPage({
 
   const canManage =
     hasPermission(user, "sv.hr.manage") || user.isSuperAdmin;
-  const days = absenceDaySpan(absence.startDate, absence.endDate);
+  const duration = formatAbsenceDuration(absence);
+  const periodLabel = formatAbsencePeriodFr(absence, formatSvDateFr);
+  const partial = isSvAbsencePartial(absence);
   const name = employeeDisplayName(absence.employee);
 
   const gedLinks = await listSvLinkedDocuments({
@@ -92,6 +99,8 @@ export default async function SuiviAbsenceDetailPage({
       status: true,
       startDate: true,
       endDate: true,
+      startTime: true,
+      endTime: true,
     },
   });
 
@@ -114,6 +123,7 @@ export default async function SuiviAbsenceDetailPage({
                 <Badge tone={SV_ABSENCE_STATUS_TONE[absence.status]}>
                   {SV_ABSENCE_STATUS_LABEL[absence.status]}
                 </Badge>
+                {partial ? <Badge tone="blue">Partie de journée</Badge> : null}
                 {absence.deductLeave ? (
                   <Badge tone="coral">Déduire congés</Badge>
                 ) : null}
@@ -133,8 +143,7 @@ export default async function SuiviAbsenceDetailPage({
                     <span>{SV_ABSENCE_REASON_LABEL[absence.reason]}</span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <CalendarRange className="size-3.5 opacity-50" aria-hidden />
-                      {formatSvDateFr(absence.startDate)} →{" "}
-                      {formatSvDateFr(absence.endDate)}
+                      {periodLabel}
                     </span>
                   </p>
                 </div>
@@ -142,7 +151,7 @@ export default async function SuiviAbsenceDetailPage({
             </div>
 
             <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:min-w-56">
-              <DetailHeroAmount label="Jours" value={String(days)} />
+              <DetailHeroAmount label="Durée" value={duration} />
               <DetailHeroAmount
                 label="Justificatif"
                 value={primaryGed ? "Oui" : "Non"}
@@ -233,10 +242,11 @@ export default async function SuiviAbsenceDetailPage({
                     className="font-medium text-msk-blue hover:underline"
                   >
                     {SV_ABSENCE_REASON_LABEL[h.reason]} ·{" "}
-                    {formatSvDateFr(h.startDate)} → {formatSvDateFr(h.endDate)}
+                    {formatAbsencePeriodFr(h, formatSvDateFr)}
                   </Link>
                   <p className="text-xs text-msk-ink/45">
-                    {SV_ABSENCE_STATUS_LABEL[h.status]}
+                    {SV_ABSENCE_STATUS_LABEL[h.status]} ·{" "}
+                    {formatAbsenceDuration(h)}
                   </p>
                 </li>
               ))}

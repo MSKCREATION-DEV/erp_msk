@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import {
   absenceDaySpan,
+  absencePartialMinutes,
   assertJustifiedRequiresGed,
   combineSvDateTime,
   computeMinutesLate,
+  formatAbsenceDuration,
+  formatAbsencePeriodFr,
+  formatSvTimeFr,
+  isSvAbsencePartial,
+  parseSvAbsenceSchedule,
   parseSvDateOnly,
   statusAfterJustification,
   SV_ABSENCE_JUSTIFIED_REQUIRES_GED,
@@ -38,5 +44,73 @@ assert.equal(assertJustifiedRequiresGed("JUSTIFIEE", false), SV_ABSENCE_JUSTIFIE
 assert.equal(assertJustifiedRequiresGed("JUSTIFIEE", true), null);
 assert.equal(assertJustifiedRequiresGed("NON_JUSTIFIEE", false), null);
 assert.equal(assertJustifiedRequiresGed("ENREGISTREE", false), null);
+
+const partial = parseSvAbsenceSchedule({
+  spanKind: "PARTIAL",
+  startDate: "2026-11-30",
+  endDate: "2026-11-30",
+  startTime: "12:00",
+  endTime: "17:00",
+});
+assert.equal(partial.ok, true);
+if (partial.ok) {
+  assert.equal(partial.endDate.getTime(), partial.startDate.getTime());
+  assert.ok(partial.startTime && partial.endTime);
+  assert.equal(absencePartialMinutes(partial.startTime, partial.endTime), 300);
+  assert.equal(
+    formatAbsenceDuration({
+      startDate: partial.startDate,
+      endDate: partial.endDate,
+      startTime: partial.startTime,
+      endTime: partial.endTime,
+    }),
+    "5 h",
+  );
+  assert.equal(
+    formatAbsencePeriodFr(
+      {
+        startDate: partial.startDate,
+        endDate: partial.endDate,
+        startTime: partial.startTime,
+        endTime: partial.endTime,
+      },
+      () => "30/11/2026",
+    ),
+    "30/11/2026 · 12 h 00 → 17 h 00",
+  );
+  assert.equal(isSvAbsencePartial(partial), true);
+}
+
+const badPartial = parseSvAbsenceSchedule({
+  spanKind: "PARTIAL",
+  startDate: "2026-11-30",
+  endDate: "2026-11-30",
+  startTime: "17:00",
+  endTime: "12:00",
+});
+assert.equal(badPartial.ok, false);
+
+const full = parseSvAbsenceSchedule({
+  spanKind: "FULL",
+  startDate: "2026-11-10",
+  endDate: "2026-11-12",
+});
+assert.equal(full.ok, true);
+if (full.ok) {
+  assert.equal(full.startTime, null);
+  assert.equal(full.endTime, null);
+  assert.equal(
+    formatAbsenceDuration({
+      startDate: full.startDate,
+      endDate: full.endDate,
+      startTime: null,
+      endTime: null,
+    }),
+    "3 j",
+  );
+  assert.equal(isSvAbsencePartial(full), false);
+}
+
+assert.equal(formatSvTimeFr(combineSvDateTime("2026-11-30", "12:00")), "12 h 00");
 
 console.log("ok — suivi hr helpers");

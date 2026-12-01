@@ -33,6 +33,8 @@ export type SvAbsenceMinAggregateOutputType = {
   reasonNote: string | null
   startDate: Date | null
   endDate: Date | null
+  startTime: Date | null
+  endTime: Date | null
   deductLeave: boolean | null
   deductLeaveNote: string | null
   gedDocumentId: string | null
@@ -49,6 +51,8 @@ export type SvAbsenceMaxAggregateOutputType = {
   reasonNote: string | null
   startDate: Date | null
   endDate: Date | null
+  startTime: Date | null
+  endTime: Date | null
   deductLeave: boolean | null
   deductLeaveNote: string | null
   gedDocumentId: string | null
@@ -65,6 +69,8 @@ export type SvAbsenceCountAggregateOutputType = {
   reasonNote: number
   startDate: number
   endDate: number
+  startTime: number
+  endTime: number
   deductLeave: number
   deductLeaveNote: number
   gedDocumentId: number
@@ -83,6 +89,8 @@ export type SvAbsenceMinAggregateInputType = {
   reasonNote?: true
   startDate?: true
   endDate?: true
+  startTime?: true
+  endTime?: true
   deductLeave?: true
   deductLeaveNote?: true
   gedDocumentId?: true
@@ -99,6 +107,8 @@ export type SvAbsenceMaxAggregateInputType = {
   reasonNote?: true
   startDate?: true
   endDate?: true
+  startTime?: true
+  endTime?: true
   deductLeave?: true
   deductLeaveNote?: true
   gedDocumentId?: true
@@ -115,6 +125,8 @@ export type SvAbsenceCountAggregateInputType = {
   reasonNote?: true
   startDate?: true
   endDate?: true
+  startTime?: true
+  endTime?: true
   deductLeave?: true
   deductLeaveNote?: true
   gedDocumentId?: true
@@ -204,6 +216,8 @@ export type SvAbsenceGroupByOutputType = {
   reasonNote: string | null
   startDate: Date
   endDate: Date
+  startTime: Date | null
+  endTime: Date | null
   deductLeave: boolean
   deductLeaveNote: string | null
   gedDocumentId: string | null
@@ -241,6 +255,8 @@ export type SvAbsenceWhereInput = {
   reasonNote?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
   startDate?: Prisma.DateTimeFilter<"SvAbsence"> | Date | string
   endDate?: Prisma.DateTimeFilter<"SvAbsence"> | Date | string
+  startTime?: Prisma.DateTimeNullableFilter<"SvAbsence"> | Date | string | null
+  endTime?: Prisma.DateTimeNullableFilter<"SvAbsence"> | Date | string | null
   deductLeave?: Prisma.BoolFilter<"SvAbsence"> | boolean
   deductLeaveNote?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
   gedDocumentId?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
@@ -259,6 +275,8 @@ export type SvAbsenceOrderByWithRelationInput = {
   reasonNote?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  startTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  endTime?: Prisma.SortOrderInput | Prisma.SortOrder
   deductLeave?: Prisma.SortOrder
   deductLeaveNote?: Prisma.SortOrderInput | Prisma.SortOrder
   gedDocumentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -280,6 +298,8 @@ export type SvAbsenceWhereUniqueInput = Prisma.AtLeast<{
   reasonNote?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
   startDate?: Prisma.DateTimeFilter<"SvAbsence"> | Date | string
   endDate?: Prisma.DateTimeFilter<"SvAbsence"> | Date | string
+  startTime?: Prisma.DateTimeNullableFilter<"SvAbsence"> | Date | string | null
+  endTime?: Prisma.DateTimeNullableFilter<"SvAbsence"> | Date | string | null
   deductLeave?: Prisma.BoolFilter<"SvAbsence"> | boolean
   deductLeaveNote?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
   gedDocumentId?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
@@ -298,6 +318,8 @@ export type SvAbsenceOrderByWithAggregationInput = {
   reasonNote?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  startTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  endTime?: Prisma.SortOrderInput | Prisma.SortOrder
   deductLeave?: Prisma.SortOrder
   deductLeaveNote?: Prisma.SortOrderInput | Prisma.SortOrder
   gedDocumentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -320,6 +342,8 @@ export type SvAbsenceScalarWhereWithAggregatesInput = {
   reasonNote?: Prisma.StringNullableWithAggregatesFilter<"SvAbsence"> | string | null
   startDate?: Prisma.DateTimeWithAggregatesFilter<"SvAbsence"> | Date | string
   endDate?: Prisma.DateTimeWithAggregatesFilter<"SvAbsence"> | Date | string
+  startTime?: Prisma.DateTimeNullableWithAggregatesFilter<"SvAbsence"> | Date | string | null
+  endTime?: Prisma.DateTimeNullableWithAggregatesFilter<"SvAbsence"> | Date | string | null
   deductLeave?: Prisma.BoolWithAggregatesFilter<"SvAbsence"> | boolean
   deductLeaveNote?: Prisma.StringNullableWithAggregatesFilter<"SvAbsence"> | string | null
   gedDocumentId?: Prisma.StringNullableWithAggregatesFilter<"SvAbsence"> | string | null
@@ -335,6 +359,8 @@ export type SvAbsenceCreateInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -352,6 +378,8 @@ export type SvAbsenceUncheckedCreateInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -367,6 +395,8 @@ export type SvAbsenceUpdateInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -384,6 +414,8 @@ export type SvAbsenceUncheckedUpdateInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -400,6 +432,8 @@ export type SvAbsenceCreateManyInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -415,6 +449,8 @@ export type SvAbsenceUpdateManyMutationInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -430,6 +466,8 @@ export type SvAbsenceUncheckedUpdateManyInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -456,6 +494,8 @@ export type SvAbsenceCountOrderByAggregateInput = {
   reasonNote?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  startTime?: Prisma.SortOrder
+  endTime?: Prisma.SortOrder
   deductLeave?: Prisma.SortOrder
   deductLeaveNote?: Prisma.SortOrder
   gedDocumentId?: Prisma.SortOrder
@@ -472,6 +512,8 @@ export type SvAbsenceMaxOrderByAggregateInput = {
   reasonNote?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  startTime?: Prisma.SortOrder
+  endTime?: Prisma.SortOrder
   deductLeave?: Prisma.SortOrder
   deductLeaveNote?: Prisma.SortOrder
   gedDocumentId?: Prisma.SortOrder
@@ -488,6 +530,8 @@ export type SvAbsenceMinOrderByAggregateInput = {
   reasonNote?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  startTime?: Prisma.SortOrder
+  endTime?: Prisma.SortOrder
   deductLeave?: Prisma.SortOrder
   deductLeaveNote?: Prisma.SortOrder
   gedDocumentId?: Prisma.SortOrder
@@ -595,6 +639,8 @@ export type SvAbsenceCreateWithoutCreatedByInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -611,6 +657,8 @@ export type SvAbsenceUncheckedCreateWithoutCreatedByInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -655,6 +703,8 @@ export type SvAbsenceScalarWhereInput = {
   reasonNote?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
   startDate?: Prisma.DateTimeFilter<"SvAbsence"> | Date | string
   endDate?: Prisma.DateTimeFilter<"SvAbsence"> | Date | string
+  startTime?: Prisma.DateTimeNullableFilter<"SvAbsence"> | Date | string | null
+  endTime?: Prisma.DateTimeNullableFilter<"SvAbsence"> | Date | string | null
   deductLeave?: Prisma.BoolFilter<"SvAbsence"> | boolean
   deductLeaveNote?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
   gedDocumentId?: Prisma.StringNullableFilter<"SvAbsence"> | string | null
@@ -670,6 +720,8 @@ export type SvAbsenceCreateWithoutEmployeeInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -685,6 +737,8 @@ export type SvAbsenceUncheckedCreateWithoutEmployeeInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -727,6 +781,8 @@ export type SvAbsenceCreateManyCreatedByInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -741,6 +797,8 @@ export type SvAbsenceUpdateWithoutCreatedByInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -757,6 +815,8 @@ export type SvAbsenceUncheckedUpdateWithoutCreatedByInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -772,6 +832,8 @@ export type SvAbsenceUncheckedUpdateManyWithoutCreatedByInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -786,6 +848,8 @@ export type SvAbsenceCreateManyEmployeeInput = {
   reasonNote?: string | null
   startDate: Date | string
   endDate: Date | string
+  startTime?: Date | string | null
+  endTime?: Date | string | null
   deductLeave?: boolean
   deductLeaveNote?: string | null
   gedDocumentId?: string | null
@@ -801,6 +865,8 @@ export type SvAbsenceUpdateWithoutEmployeeInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -816,6 +882,8 @@ export type SvAbsenceUncheckedUpdateWithoutEmployeeInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -831,6 +899,8 @@ export type SvAbsenceUncheckedUpdateManyWithoutEmployeeInput = {
   reasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deductLeave?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deductLeaveNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gedDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -849,6 +919,8 @@ export type SvAbsenceSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   reasonNote?: boolean
   startDate?: boolean
   endDate?: boolean
+  startTime?: boolean
+  endTime?: boolean
   deductLeave?: boolean
   deductLeaveNote?: boolean
   gedDocumentId?: boolean
@@ -867,6 +939,8 @@ export type SvAbsenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   reasonNote?: boolean
   startDate?: boolean
   endDate?: boolean
+  startTime?: boolean
+  endTime?: boolean
   deductLeave?: boolean
   deductLeaveNote?: boolean
   gedDocumentId?: boolean
@@ -885,6 +959,8 @@ export type SvAbsenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   reasonNote?: boolean
   startDate?: boolean
   endDate?: boolean
+  startTime?: boolean
+  endTime?: boolean
   deductLeave?: boolean
   deductLeaveNote?: boolean
   gedDocumentId?: boolean
@@ -903,6 +979,8 @@ export type SvAbsenceSelectScalar = {
   reasonNote?: boolean
   startDate?: boolean
   endDate?: boolean
+  startTime?: boolean
+  endTime?: boolean
   deductLeave?: boolean
   deductLeaveNote?: boolean
   gedDocumentId?: boolean
@@ -911,7 +989,7 @@ export type SvAbsenceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SvAbsenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "status" | "reason" | "reasonNote" | "startDate" | "endDate" | "deductLeave" | "deductLeaveNote" | "gedDocumentId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["svAbsence"]>
+export type SvAbsenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "status" | "reason" | "reasonNote" | "startDate" | "endDate" | "startTime" | "endTime" | "deductLeave" | "deductLeaveNote" | "gedDocumentId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["svAbsence"]>
 export type SvAbsenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.RhEmployeeDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -939,6 +1017,14 @@ export type $SvAbsencePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     reasonNote: string | null
     startDate: Date
     endDate: Date
+    /**
+     * Heure début (optionnel) — partie de journée ; null = journée(s) entière(s).
+     */
+    startTime: Date | null
+    /**
+     * Heure fin (optionnel) — exige startTime ; même jour que startDate/endDate.
+     */
+    endTime: Date | null
     /**
      * Intention « déduire des congés » — tampon uniquement (pas de write RH).
      */
@@ -1380,6 +1466,8 @@ export interface SvAbsenceFieldRefs {
   readonly reasonNote: Prisma.FieldRef<"SvAbsence", 'String'>
   readonly startDate: Prisma.FieldRef<"SvAbsence", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"SvAbsence", 'DateTime'>
+  readonly startTime: Prisma.FieldRef<"SvAbsence", 'DateTime'>
+  readonly endTime: Prisma.FieldRef<"SvAbsence", 'DateTime'>
   readonly deductLeave: Prisma.FieldRef<"SvAbsence", 'Boolean'>
   readonly deductLeaveNote: Prisma.FieldRef<"SvAbsence", 'String'>
   readonly gedDocumentId: Prisma.FieldRef<"SvAbsence", 'String'>

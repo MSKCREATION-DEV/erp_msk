@@ -10,10 +10,12 @@ import {
   assertJustifiedRequiresGed,
   combineSvDateTime,
   computeMinutesLate,
+  parseSvAbsenceSchedule,
   parseSvDateOnly,
   statusAfterJustification,
   SV_ABSENCE_REASONS,
   SV_ABSENCE_STATUSES,
+  type SvAbsenceSpanKind,
 } from "@/lib/suivi/hr";
 import { redirectWithFlash } from "@/lib/toast/flash";
 import type { SessionUser } from "@/lib/rbac/session-user";
@@ -32,8 +34,11 @@ const absenceSchema = z.object({
   employeeId: z.string().min(1, "Collaborateur obligatoire"),
   reason: z.enum(SV_ABSENCE_REASONS),
   reasonNote: z.string().trim().max(2000).optional().or(z.literal("")),
+  spanKind: z.enum(["FULL", "PARTIAL"]).default("FULL"),
   startDate: z.string().min(1),
   endDate: z.string().min(1),
+  startTime: z.string().trim().max(8).optional().or(z.literal("")),
+  endTime: z.string().trim().max(8).optional().or(z.literal("")),
   deductLeave: z.enum(["0", "1"]).default("0"),
   deductLeaveNote: z.string().trim().max(1000).optional().or(z.literal("")),
   status: z.enum(SV_ABSENCE_STATUSES).optional(),
@@ -115,8 +120,11 @@ export async function createSvAbsence(
     employeeId: formData.get("employeeId"),
     reason: formData.get("reason"),
     reasonNote: formData.get("reasonNote") ?? "",
+    spanKind: (formData.get("spanKind") as SvAbsenceSpanKind) || "FULL",
     startDate: formData.get("startDate"),
     endDate: formData.get("endDate"),
+    startTime: formData.get("startTime") ?? "",
+    endTime: formData.get("endTime") ?? "",
     deductLeave: formData.get("deductLeave") === "1" ? "1" : "0",
     deductLeaveNote: formData.get("deductLeaveNote") ?? "",
   });
@@ -127,17 +135,14 @@ export async function createSvAbsence(
     };
   }
 
-  const start = parseSvDateOnly(parsed.data.startDate);
-  const end = parseSvDateOnly(parsed.data.endDate);
-  if (!start || !end) {
-    return { ok: false, error: "Dates invalides." };
-  }
-  if (end.getTime() < start.getTime()) {
-    return {
-      ok: false,
-      error: "La date de fin doit être après ou égale au début.",
-    };
-  }
+  const schedule = parseSvAbsenceSchedule({
+    spanKind: parsed.data.spanKind,
+    startDate: parsed.data.startDate,
+    endDate: parsed.data.endDate,
+    startTime: parsed.data.startTime,
+    endTime: parsed.data.endTime,
+  });
+  if (!schedule.ok) return { ok: false, error: schedule.error };
 
   const deductLeave = parsed.data.deductLeave === "1";
   if (deductLeave && !emptyToNull(parsed.data.deductLeaveNote)) {
@@ -145,12 +150,6 @@ export async function createSvAbsence(
       ok: false,
       error: "Précisez une note si vous cochez « déduire des congés ».",
     };
-  }
-  if (
-    parsed.data.reason === "AUTRE" &&
-    !emptyToNull(parsed.data.reasonNote)
-  ) {
-    return { ok: false, error: "Précisez le motif (Autre)." };
   }
   if (
     parsed.data.reason === "AUTRE" &&
@@ -180,8 +179,10 @@ export async function createSvAbsence(
         employeeId: parsed.data.employeeId,
         reason: parsed.data.reason,
         reasonNote: emptyToNull(parsed.data.reasonNote),
-        startDate: start,
-        endDate: end,
+        startDate: schedule.startDate,
+        endDate: schedule.endDate,
+        startTime: schedule.startTime,
+        endTime: schedule.endTime,
         deductLeave,
         deductLeaveNote: deductLeave
           ? emptyToNull(parsed.data.deductLeaveNote)
@@ -243,8 +244,11 @@ export async function updateSvAbsence(
     employeeId: formData.get("employeeId"),
     reason: formData.get("reason"),
     reasonNote: formData.get("reasonNote") ?? "",
+    spanKind: (formData.get("spanKind") as SvAbsenceSpanKind) || "FULL",
     startDate: formData.get("startDate"),
     endDate: formData.get("endDate"),
+    startTime: formData.get("startTime") ?? "",
+    endTime: formData.get("endTime") ?? "",
     deductLeave: formData.get("deductLeave") === "1" ? "1" : "0",
     deductLeaveNote: formData.get("deductLeaveNote") ?? "",
     status: formData.get("status") || existing.status,
@@ -256,17 +260,14 @@ export async function updateSvAbsence(
     };
   }
 
-  const start = parseSvDateOnly(parsed.data.startDate);
-  const end = parseSvDateOnly(parsed.data.endDate);
-  if (!start || !end) {
-    return { ok: false, error: "Dates invalides." };
-  }
-  if (end.getTime() < start.getTime()) {
-    return {
-      ok: false,
-      error: "La date de fin doit être après ou égale au début.",
-    };
-  }
+  const schedule = parseSvAbsenceSchedule({
+    spanKind: parsed.data.spanKind,
+    startDate: parsed.data.startDate,
+    endDate: parsed.data.endDate,
+    startTime: parsed.data.startTime,
+    endTime: parsed.data.endTime,
+  });
+  if (!schedule.ok) return { ok: false, error: schedule.error };
 
   const deductLeave = parsed.data.deductLeave === "1";
   if (deductLeave && !emptyToNull(parsed.data.deductLeaveNote)) {
@@ -323,8 +324,10 @@ export async function updateSvAbsence(
         employeeId: parsed.data.employeeId,
         reason: parsed.data.reason,
         reasonNote: emptyToNull(parsed.data.reasonNote),
-        startDate: start,
-        endDate: end,
+        startDate: schedule.startDate,
+        endDate: schedule.endDate,
+        startTime: schedule.startTime,
+        endTime: schedule.endTime,
         deductLeave,
         deductLeaveNote: deductLeave
           ? emptyToNull(parsed.data.deductLeaveNote)

@@ -13,7 +13,7 @@ Branche de travail : `dev`.
 | Route app | `/guides` |
 | Contenu source | `src/lib/guides/` (TypeScript typé + Zod) |
 | Manuels techniques | `docs/manuels/` (référence éditoriale) |
-| Dernière mise à jour | 2026-11-30 (Paiement charge : fix deadlock + reçu GED) |
+| Dernière mise à jour | 2026-12-01 (Absences : partie de journée / plage horaire) |
 
 ### Légende statuts documentaires
 
@@ -196,6 +196,17 @@ créer · consulter · suivre · transformer · demander · dépanner — à ét
 ---
 
 ## 8. Changelog
+
+### 2026-12-01 — Absences Suivi : partie de journée (plage horaire)
+
+| | |
+|---|---|
+| Quoi | Absences : choix **Journée(s) entière(s)** ou **Partie de journée** (date + De/À, ex. 12 h → 17 h). Colonnes `startTime`/`endTime` ; durée affichée en heures ; fiche + liste alignées. |
+| Pourquoi | Cas urgence / sortie anticipée non couvert par début/fin jour seul. |
+| Fichiers | migration `20261201090000_sv_absence_partial_hours`, `schema.prisma`, `lib/suivi/hr.ts` (+ tests), `actions/suivi/hr.ts`, `absence-form.tsx`, pages absences, ce suivi |
+| Statut doc | Guide absences Suivi → **`to_validate`** |
+| Routes | `/suivi/absences`, `/suivi/absences/nouveau`, `/suivi/absences/[id]` |
+| Dette | Aucune sur le parcours plage horaire même jour |
 
 ### 2026-11-30 — Charges : paiement + GED facture / reçu
 

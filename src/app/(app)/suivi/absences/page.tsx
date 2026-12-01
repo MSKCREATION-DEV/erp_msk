@@ -12,7 +12,12 @@ import {
   SV_ABSENCE_STATUS_TONE,
 } from "@/lib/suivi/labels";
 import { formatSvDateFr } from "@/lib/suivi/dashboard-stats";
-import { absenceDaySpan, employeeDisplayName } from "@/lib/suivi/hr";
+import {
+  employeeDisplayName,
+  formatAbsenceDuration,
+  formatSvTimeFr,
+  isSvAbsencePartial,
+} from "@/lib/suivi/hr";
 import {
   clampPage,
   DEFAULT_PAGE_SIZE,
@@ -209,6 +214,8 @@ async function AbsencesResults({
       status: true,
       startDate: true,
       endDate: true,
+      startTime: true,
+      endTime: true,
       deductLeave: true,
       gedDocumentId: true,
       employee: {
@@ -281,7 +288,7 @@ async function AbsencesResults({
                 searchParams={listParams}
                 defaultDir="desc"
               />
-              <PlainTh>Jours</PlainTh>
+              <PlainTh>Durée</PlainTh>
               <PlainTh>Congés</PlainTh>
               <PlainTh>
                 <span className="sr-only">Actions</span>
@@ -290,7 +297,8 @@ async function AbsencesResults({
           </thead>
           <tbody className="divide-y divide-msk-ink/6">
             {items.map((row) => {
-              const days = absenceDaySpan(row.startDate, row.endDate);
+              const duration = formatAbsenceDuration(row);
+              const partial = isSvAbsencePartial(row);
               const cancelled = row.status === "ANNULEE";
               return (
                 <ClickableRowLink
@@ -316,12 +324,24 @@ async function AbsencesResults({
                     </Badge>
                   </td>
                   <td className="px-4 py-3 tabular-nums">
-                    {formatSvDateFr(row.startDate)}
+                    <p>{formatSvDateFr(row.startDate)}</p>
+                    {partial && row.startTime ? (
+                      <p className="text-xs text-msk-ink/45">
+                        {formatSvTimeFr(row.startTime)}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="px-4 py-3 tabular-nums">
-                    {formatSvDateFr(row.endDate)}
+                    {partial && row.endTime ? (
+                      <p>{formatSvTimeFr(row.endTime)}</p>
+                    ) : (
+                      <p>{formatSvDateFr(row.endDate)}</p>
+                    )}
+                    {partial ? (
+                      <p className="text-xs text-msk-ink/45">même jour</p>
+                    ) : null}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">{days}</td>
+                  <td className="px-4 py-3 tabular-nums">{duration}</td>
                   <td className="px-4 py-3">
                     {row.deductLeave ? (
                       <span className="text-xs font-medium text-msk-coral">

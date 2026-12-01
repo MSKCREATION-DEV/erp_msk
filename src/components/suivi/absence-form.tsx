@@ -23,6 +23,7 @@ import {
 import {
   assertJustifiedRequiresGed,
   SV_ABSENCE_JUSTIFIED_REQUIRES_GED,
+  type SvAbsenceSpanKind,
 } from "@/lib/suivi/hr";
 import type { SvAbsenceReason, SvAbsenceStatus } from "@/generated/prisma/client";
 import { useActionStateToast } from "@/hooks/use-action-state-toast";
@@ -33,8 +34,11 @@ type Initial = {
   employeeId?: string;
   reason?: SvAbsenceReason;
   reasonNote?: string | null;
+  spanKind?: SvAbsenceSpanKind;
   startDate?: string;
   endDate?: string;
+  startTime?: string;
+  endTime?: string;
   deductLeave?: boolean;
   deductLeaveNote?: string | null;
   status?: SvAbsenceStatus;
@@ -90,8 +94,13 @@ export function SvAbsenceForm({
     initial?.reason ?? "MALADIE",
   );
   const [reasonNote, setReasonNote] = useState(initial?.reasonNote ?? "");
+  const [spanKind, setSpanKind] = useState<SvAbsenceSpanKind>(
+    initial?.spanKind ?? "FULL",
+  );
   const [startDate, setStartDate] = useState(initial?.startDate ?? "");
   const [endDate, setEndDate] = useState(initial?.endDate ?? "");
+  const [startTime, setStartTime] = useState(initial?.startTime ?? "12:00");
+  const [endTime, setEndTime] = useState(initial?.endTime ?? "17:00");
   const [deductLeave, setDeductLeave] = useState(
     initial?.deductLeave ? "1" : "0",
   );
@@ -149,13 +158,32 @@ export function SvAbsenceForm({
         setStepError("Choisissez un collaborateur.");
         return false;
       }
-      if (!startDate || !endDate) {
-        setStepError("Indiquez les dates de début et de fin.");
+      if (!startDate) {
+        setStepError(
+          spanKind === "PARTIAL"
+            ? "Indiquez la date de l’absence."
+            : "Indiquez la date de début.",
+        );
         return false;
       }
-      if (endDate < startDate) {
-        setStepError("La fin doit être après ou égale au début.");
-        return false;
+      if (spanKind === "PARTIAL") {
+        if (!startTime || !endTime) {
+          setStepError("Indiquez l’heure de début et l’heure de fin.");
+          return false;
+        }
+        if (endTime <= startTime) {
+          setStepError("L’heure de fin doit être après l’heure de début.");
+          return false;
+        }
+      } else {
+        if (!endDate) {
+          setStepError("Indiquez la date de fin.");
+          return false;
+        }
+        if (endDate < startDate) {
+          setStepError("La fin doit être après ou égale au début.");
+          return false;
+        }
       }
       if (reason === "AUTRE" && !reasonNote.trim()) {
         setStepError("Précisez le motif (Autre).");
@@ -237,8 +265,23 @@ export function SvAbsenceForm({
       <input type="hidden" name="employeeId" value={employeeId ?? ""} />
       <input type="hidden" name="reason" value={reason} />
       <input type="hidden" name="reasonNote" value={reasonNote} />
+      <input type="hidden" name="spanKind" value={spanKind} />
       <input type="hidden" name="startDate" value={startDate} />
-      <input type="hidden" name="endDate" value={endDate} />
+      <input
+        type="hidden"
+        name="endDate"
+        value={spanKind === "PARTIAL" ? startDate : endDate}
+      />
+      <input
+        type="hidden"
+        name="startTime"
+        value={spanKind === "PARTIAL" ? startTime : ""}
+      />
+      <input
+        type="hidden"
+        name="endTime"
+        value={spanKind === "PARTIAL" ? endTime : ""}
+      />
       <input type="hidden" name="deductLeave" value={deductLeave} />
       <input type="hidden" name="deductLeaveNote" value={deductLeaveNote} />
       {mode === "edit" ? (
@@ -407,33 +450,146 @@ export function SvAbsenceForm({
               />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <FieldLabel required>Type de durée</FieldLabel>
+              <p className="mt-1 text-xs text-msk-ink/50">
+                Urgence l’après-midi ? Choisissez « Partie de journée » (ex.
+                12 h → 17 h).
+              </p>
+              <div className="mt-2">
+                <ChoiceCards
+                  name="span_kind_ui"
+                  columns={2}
+                  value={spanKind}
+                  onChange={(v) => {
+                    const next = v as SvAbsenceSpanKind;
+                    setSpanKind(next);
+                    if (next === "PARTIAL" && startDate && !endDate) {
+                      setEndDate(startDate);
+                    }
+                    if (next === "PARTIAL" && startDate) {
+                      setEndDate(startDate);
+                    }
+                  }}
+                  disabled={pending || !showDetails}
+                  options={[
+                    {
+                      value: "FULL",
+                      label: "Journée(s) entière(s)",
+                    },
+                    {
+                      value: "PARTIAL",
+                      label: "Partie de journée",
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+
+            {/* Journée(s) : début + fin — toujours monté, caché si partiel. */}
+            <div
+              key="span-full-dates"
+              hidden={spanKind !== "FULL"}
+              aria-hidden={spanKind !== "FULL"}
+              className={cn(
+                "grid gap-4 sm:grid-cols-2",
+                spanKind !== "FULL" && "hidden",
+              )}
+            >
               <div>
-                <FieldLabel htmlFor="startDate" required>
+                <FieldLabel htmlFor="startDateFull" required>
                   Début
                 </FieldLabel>
                 <input
-                  id="startDate"
+                  id="startDateFull"
                   type="date"
                   className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setStartDate(v);
+                    if (!endDate || endDate < v) setEndDate(v);
+                  }}
                   disabled={pending}
-                  tabIndex={showDetails ? undefined : -1}
+                  tabIndex={showDetails && spanKind === "FULL" ? undefined : -1}
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="endDate" required>
+                <FieldLabel htmlFor="endDateFull" required>
                   Fin
                 </FieldLabel>
                 <input
-                  id="endDate"
+                  id="endDateFull"
                   type="date"
                   className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   disabled={pending}
-                  tabIndex={showDetails ? undefined : -1}
+                  tabIndex={showDetails && spanKind === "FULL" ? undefined : -1}
+                />
+              </div>
+            </div>
+
+            {/* Partie de journée : 1 date + heures — toujours monté. */}
+            <div
+              key="span-partial"
+              hidden={spanKind !== "PARTIAL"}
+              aria-hidden={spanKind !== "PARTIAL"}
+              className={cn(
+                "grid gap-4 sm:grid-cols-3",
+                spanKind !== "PARTIAL" && "hidden",
+              )}
+            >
+              <div>
+                <FieldLabel htmlFor="startDatePartial" required>
+                  Date
+                </FieldLabel>
+                <input
+                  id="startDatePartial"
+                  type="date"
+                  className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm"
+                  value={startDate}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setStartDate(v);
+                    setEndDate(v);
+                  }}
+                  disabled={pending}
+                  tabIndex={
+                    showDetails && spanKind === "PARTIAL" ? undefined : -1
+                  }
+                />
+              </div>
+              <div>
+                <FieldLabel htmlFor="startTimePartial" required>
+                  De
+                </FieldLabel>
+                <input
+                  id="startTimePartial"
+                  type="time"
+                  className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm tabular-nums"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  disabled={pending}
+                  tabIndex={
+                    showDetails && spanKind === "PARTIAL" ? undefined : -1
+                  }
+                />
+              </div>
+              <div>
+                <FieldLabel htmlFor="endTimePartial" required>
+                  À
+                </FieldLabel>
+                <input
+                  id="endTimePartial"
+                  type="time"
+                  className="mt-1.5 w-full rounded-lg border border-msk-ink/10 bg-white px-3 py-2 text-sm tabular-nums"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  disabled={pending}
+                  tabIndex={
+                    showDetails && spanKind === "PARTIAL" ? undefined : -1
+                  }
                 />
               </div>
             </div>
@@ -671,7 +827,14 @@ export function SvAbsenceForm({
                 Période
               </dt>
               <dd className="mt-0.5 font-medium tabular-nums">
-                {startDate || "—"} → {endDate || "—"}
+                {spanKind === "PARTIAL"
+                  ? `${startDate || "—"} · ${startTime || "—"} → ${endTime || "—"}`
+                  : `${startDate || "—"} → ${endDate || "—"}`}
+              </dd>
+              <dd className="mt-0.5 text-xs text-msk-ink/50">
+                {spanKind === "PARTIAL"
+                  ? "Partie de journée"
+                  : "Journée(s) entière(s)"}
               </dd>
             </div>
             <div>

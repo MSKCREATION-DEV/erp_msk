@@ -103,6 +103,139 @@ export function absenceDaySpan(start: Date, end: Date): number {
   return Math.floor((b - a) / 86_400_000) + 1;
 }
 
+export type SvAbsenceSpanKind = "FULL" | "PARTIAL";
+
+export type SvAbsenceScheduleInput = {
+  spanKind: SvAbsenceSpanKind;
+  startDate: string;
+  endDate: string;
+  /** HH:mm — requis si PARTIAL */
+  startTime?: string;
+  /** HH:mm — requis si PARTIAL */
+  endTime?: string;
+};
+
+export type SvAbsenceScheduleOk = {
+  ok: true;
+  startDate: Date;
+  endDate: Date;
+  startTime: Date | null;
+  endTime: Date | null;
+};
+
+export type SvAbsenceScheduleErr = { ok: false; error: string };
+
+/**
+ * Valide journée(s) entière(s) ou partie de journée (même date + heures).
+ * Heures stockées via `combineSvDateTime` (UTC wall, comme les retards).
+ */
+export function parseSvAbsenceSchedule(
+  input: SvAbsenceScheduleInput,
+): SvAbsenceScheduleOk | SvAbsenceScheduleErr {
+  const start = parseSvDateOnly(input.startDate);
+  if (!start) return { ok: false, error: "Date de début invalide." };
+
+  if (input.spanKind === "PARTIAL") {
+    const startTimeRaw = input.startTime?.trim() ?? "";
+    const endTimeRaw = input.endTime?.trim() ?? "";
+    if (!startTimeRaw || !endTimeRaw) {
+      return {
+        ok: false,
+        error: "Indiquez l’heure de début et l’heure de fin.",
+      };
+    }
+    const startTime = combineSvDateTime(input.startDate, startTimeRaw);
+    const endTime = combineSvDateTime(input.startDate, endTimeRaw);
+    if (!startTime || !endTime) {
+      return { ok: false, error: "Heures invalides." };
+    }
+    if (endTime.getTime() <= startTime.getTime()) {
+      return {
+        ok: false,
+        error: "L’heure de fin doit être après l’heure de début.",
+      };
+    }
+    return {
+      ok: true,
+      startDate: start,
+      endDate: start,
+      startTime,
+      endTime,
+    };
+  }
+
+  const end = parseSvDateOnly(input.endDate);
+  if (!end) return { ok: false, error: "Date de fin invalide." };
+  if (end.getTime() < start.getTime()) {
+    return {
+      ok: false,
+      error: "La date de fin doit être après ou égale au début.",
+    };
+  }
+  return {
+    ok: true,
+    startDate: start,
+    endDate: end,
+    startTime: null,
+    endTime: null,
+  };
+}
+
+export function isSvAbsencePartial(row: {
+  startTime: Date | null;
+  endTime: Date | null;
+}): boolean {
+  return Boolean(row.startTime && row.endTime);
+}
+
+/** Minutes d’absence partielle ; null si journée(s) entière(s). */
+export function absencePartialMinutes(
+  startTime: Date,
+  endTime: Date,
+): number {
+  return Math.max(
+    0,
+    Math.round((endTime.getTime() - startTime.getTime()) / 60_000),
+  );
+}
+
+/** Libellé durée : « 3 j » ou « 5 h » / « 2 h 30 ». */
+export function formatAbsenceDuration(row: {
+  startDate: Date;
+  endDate: Date;
+  startTime: Date | null;
+  endTime: Date | null;
+}): string {
+  if (row.startTime && row.endTime) {
+    const mins = absencePartialMinutes(row.startTime, row.endTime);
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return `${m} min`;
+    if (m === 0) return `${h} h`;
+    return `${h} h ${String(m).padStart(2, "0")}`;
+  }
+  const days = absenceDaySpan(row.startDate, row.endDate);
+  return days === 1 ? "1 j" : `${days} j`;
+}
+
+/** Période lisible : dates ou « 30/11/2026 · 12 h 00 → 17 h 00 ». */
+export function formatAbsencePeriodFr(
+  row: {
+    startDate: Date;
+    endDate: Date;
+    startTime: Date | null;
+    endTime: Date | null;
+  },
+  formatDateFr: (d: Date) => string,
+): string {
+  if (row.startTime && row.endTime) {
+    return `${formatDateFr(row.startDate)} · ${formatSvTimeFr(row.startTime)} → ${formatSvTimeFr(row.endTime)}`;
+  }
+  const start = formatDateFr(row.startDate);
+  const end = formatDateFr(row.endDate);
+  return start === end ? start : `${start} → ${end}`;
+}
+
 export function employeeDisplayName(e: {
   firstName: string;
   lastName: string;

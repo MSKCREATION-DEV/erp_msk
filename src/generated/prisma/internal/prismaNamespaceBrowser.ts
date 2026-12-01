@@ -2063,6 +2063,8 @@ export const SvAbsenceScalarFieldEnum = {
   reasonNote: 'reasonNote',
   startDate: 'startDate',
   endDate: 'endDate',
+  startTime: 'startTime',
+  endTime: 'endTime',
   deductLeave: 'deductLeave',
   deductLeaveNote: 'deductLeaveNote',
   gedDocumentId: 'gedDocumentId',
