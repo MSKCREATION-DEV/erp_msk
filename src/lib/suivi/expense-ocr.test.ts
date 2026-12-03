@@ -56,6 +56,25 @@ assert.equal(er.totalHt, 40812);
 assert.equal(er.totalVat, 6803);
 assert.equal(er.totalTtc, 47615);
 
+const edmNov = readFileSync(join(fixtures, "edm-novembre-ocr.txt"), "utf8");
+assert.equal(detectExpenseVendor(edmNov), "EDM_ELECTRICITE");
+const en = parseEdmExpenseText(edmNov);
+assert.equal(en.number, "705659");
+assert.equal(en.issuedAt, "2026-11-30");
+assert.equal(en.dueAt, "2026-12-18");
+assert.equal(en.periodStart, "2026-10-27");
+assert.equal(en.periodEnd, "2026-11-26");
+assert.equal(en.totalHt, 32752);
+assert.equal(en.totalVat, 5353);
+assert.equal(en.totalTtc, 38105);
+
+// Hint Orange UI ne doit PAS écraser une facture EDM détectée.
+const forced = parseExpenseText(edmNov, "ORANGE_INTERNET");
+assert.equal(forced.detected, "EDM_ELECTRICITE");
+assert.equal(forced.fields.category, "EDM_ELECTRICITE");
+assert.equal(forced.fields.number, "705659");
+assert.equal(forced.fields.totalTtc, 38105);
+
 const loyer = readFileSync(join(fixtures, "loyer-novembre.txt"), "utf8");
 assert.equal(detectExpenseVendor(loyer), "LOYER");
 const l = parseLoyerExpenseText(loyer);
@@ -66,6 +85,19 @@ assert.equal(l.periodStart, "2026-11-01");
 assert.equal(l.periodEnd, "2026-11-30");
 assert.equal(l.totalTtc, 400000);
 assert.equal(l.totalVat, 0);
+
+const loyerDec = readFileSync(join(fixtures, "loyer-decembre-ocr.txt"), "utf8");
+assert.equal(detectExpenseVendor(loyerDec), "LOYER");
+const ld = parseLoyerExpenseText(loyerDec);
+assert.equal(ld.number, "2026/01774");
+assert.equal(ld.issuedAt, "2026-12-02");
+assert.equal(ld.dueAt, "2026-12-07");
+assert.equal(ld.periodStart, "2026-12-01");
+assert.equal(ld.periodEnd, "2026-12-31");
+assert.equal(ld.totalTtc, 400000);
+const forcedLoyer = parseExpenseText(loyerDec, "ORANGE_INTERNET");
+assert.equal(forcedLoyer.fields.category, "LOYER");
+assert.equal(forcedLoyer.fields.totalTtc, 400000);
 
 const pipeline = parseExpenseText(orange);
 assert.equal(pipeline.detected, "ORANGE_INTERNET");

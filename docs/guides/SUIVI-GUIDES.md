@@ -13,7 +13,7 @@ Branche de travail : `dev`.
 | Route app | `/guides` |
 | Contenu source | `src/lib/guides/` (TypeScript typé + Zod) |
 | Manuels techniques | `docs/manuels/` (référence éditoriale) |
-| Dernière mise à jour | 2026-12-01 (Absences : partie de journée / plage horaire) |
+| Dernière mise à jour | 2026-12-03 (Charges OCR : détection > type UI + EDM/loyer) |
 
 ### Légende statuts documentaires
 
@@ -196,6 +196,17 @@ créer · consulter · suivre · transformer · demander · dépanner — à ét
 ---
 
 ## 8. Changelog
+
+### 2026-12-03 — Charges : OCR EDM/loyer + import nov./déc.
+
+| | |
+|---|---|
+| Quoi | OCR charges : **détection document > type formulaire** (Orange défaut cassait EDM/loyer). TTC EDM via talon / HT+taxes ; montants Taxes « 5353 » non tronqués ; résultats partiels acceptés. Import `docs/Fac-edm-novembre.pdf` + `docs/FACTURE_LOYER_DEC.pdf` (seed + script GED). |
+| Pourquoi | UI montrait « Lire » sans champs sur FACTURE_LOYER_DEC / Fac-edm-novembre. |
+| Fichiers | `expense-ocr.ts` (+ tests/fixtures), `expense-form.tsx`, `expense-seed-data.ts`, `scripts/import-sv-expense-pdfs.ts`, PDFs `docs/`, ce suivi |
+| Statut doc | Procédure nouvelle charge → **`to_validate`** |
+| Routes | `/suivi/charges/nouveau` |
+| Dette | OCR scan dépend encore de `@napi-rs/canvas` + Tesseract (qualité variable) |
 
 ### 2026-12-01 — Absences Suivi : partie de journée (plage horaire)
 

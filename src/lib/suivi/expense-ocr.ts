@@ -253,12 +253,18 @@ export function parseOrangeExpenseText(text: string): ExpenseOcrFields {
   });
 }
 
-/** Un seul montant FCFA (évite « 37 796 6 803 » → TVA OCR). */
+/**
+ * Un seul montant FCFA au début d’un capture.
+ * Attention : ne pas laisser `\d{1,3}` seul manger « 535 » dans « 5353 ».
+ */
 function firstSingleAmount(text: string, re: RegExp): number | null {
   const m = text.match(re);
   if (!m?.[1]) return null;
-  const token = m[1].trim().match(/^(\d{1,3}(?:[ \u00a0]\d{3}){0,2}|\d{1,7})/);
-  return token ? parseFrAmount(token[1]!) : null;
+  const raw = m[1].trim();
+  const spaced = raw.match(/^(\d{1,3}(?:[ \u00a0]\d{3})+)/);
+  if (spaced) return parseFrAmount(spaced[1]!);
+  const plain = raw.match(/^(\d{1,9})/);
+  return plain ? parseFrAmount(plain[1]!) : null;
 }
 
 /** Parser EDM (souvent scan OCR). */
@@ -305,14 +311,30 @@ export function parseEdmExpenseText(text: string): ExpenseOcrFields {
     firstSingleAmount(text, /TVA\s*18\s*%[^\d\n]{0,40}?([\d\s.,]+)/i) ??
     0;
   // Préférer montant chèque (sans timbre) quand présent
-  const totalTtc =
+  let totalTtc =
     firstSingleAmount(
       text,
       /Montant\s+de\s+la\s+facture\s*([\d\s.,]+)[\s\S]{0,80}si\s+paiement\s+par\s+ch[eè]que/i,
     ) ??
-    firstSingleAmount(text, /TTC\s*([\d\s.,]+)/i) ??
     firstSingleAmount(text, /Montant\s+de\s+la\s+facture\s*([\d\s.,]+)/i) ??
+    firstSingleAmount(text, /TTC\s*([\d\s.,]+)/i) ??
     0;
+
+  // Talon OCR : « 705659 001 11/2026 18/12/2026 38 105 »
+  if (!totalTtc && number) {
+    const stub = firstSingleAmount(
+      text,
+      new RegExp(
+        `${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^\\d]{0,40}\\d{1,2}\\/\\d{4}\\s+\\d{2}\\/\\d{2}\\/\\d{4}\\s+([\\d\\s.,]+)`,
+        "i",
+      ),
+    );
+    if (stub) totalTtc = stub;
+  }
+  // Repli : HT + taxes (chèque, hors timbre)
+  if (!totalTtc && totalHt > 0 && totalVat > 0) {
+    totalTtc = totalHt + totalVat;
+  }
 
   return emptyFields({
     category: "EDM_ELECTRICITE",
@@ -425,8 +447,23 @@ export function parseExpenseText(
   warnings: string[];
 } {
   const detected = detectExpenseVendor(text);
-  const category = forcedCategory ?? (detected === "UNKNOWN" ? "AUTRE" : detected);
   const warnings: string[] = [];
+
+  // Détection document > type UI : sinon Orange (défaut formulaire) casse EDM/loyer.
+  let category: SvExpenseCategory;
+  if (detected !== "UNKNOWN") {
+    category = detected;
+    if (forcedCategory && forcedCategory !== detected) {
+      warnings.push(
+        "Type détecté depuis le document (le type choisi dans le formulaire a été ignoré).",
+      );
+    }
+  } else {
+    category = forcedCategory ?? "AUTRE";
+    if (!forcedCategory) {
+      warnings.push("Type non reconnu automatiquement — classé en Autre.");
+    }
+  }
 
   let fields: ExpenseOcrFields;
   switch (category) {
@@ -441,7 +478,6 @@ export function parseExpenseText(
       break;
     default:
       fields = parseAutreExpenseText(text);
-      warnings.push("Type non reconnu automatiquement — classé en Autre.");
   }
 
   if (!fields.totalTtc) {
@@ -541,7 +577,7 @@ export async function extractExpenseDocumentText(input: {
     const { renderPageAsImage } = await import("unpdf");
     const png = await renderPageAsImage(new Uint8Array(bytes), 1, {
       canvasImport: () => import("@napi-rs/canvas"),
-      scale: 1.5,
+      scale: 2,
     });
     const text = await ocrImageBytes(new Uint8Array(png));
     if (text.trim().length < MIN_TEXT_CHARS) {
@@ -561,7 +597,19 @@ export async function extractExpenseDocumentText(input: {
   }
 }
 
-/** Pipeline complet : bytes → champs formulaire. */
+function hasUsefulExpenseFields(fields: ExpenseOcrFields): boolean {
+  return Boolean(
+    fields.number ||
+      fields.vendorName ||
+      fields.issuedAt ||
+      fields.dueAt ||
+      fields.totalTtc > 0 ||
+      fields.periodLabel ||
+      fields.object,
+  );
+}
+
+/** Pipeline complet : bytes → champs formulaire (partiel OK). */
 export async function parseExpenseDocument(input: {
   bytes: Buffer;
   mime: string;
@@ -571,12 +619,20 @@ export async function parseExpenseDocument(input: {
   if (!extracted.ok) return extracted;
 
   const parsed = parseExpenseText(extracted.text, input.categoryHint);
-  if (!parsed.fields.totalTtc && parsed.confidence === "low") {
+  // Toujours renvoyer ce qui a été lu — ne pas tout jeter si TTC manque.
+  if (!hasUsefulExpenseFields(parsed.fields)) {
     return {
       ok: false,
       error:
         "Impossible d’extraire les infos utiles. Vérifiez le document ou saisissez à la main.",
     };
+  }
+
+  const warnings = [...parsed.warnings];
+  if (parsed.confidence === "low") {
+    warnings.unshift(
+      "Lecture partielle — complétez les champs manquants avant d’enregistrer.",
+    );
   }
 
   return {
@@ -585,6 +641,6 @@ export async function parseExpenseDocument(input: {
     detected: parsed.detected,
     source: extracted.source,
     confidence: parsed.confidence,
-    warnings: parsed.warnings,
+    warnings,
   };
 }

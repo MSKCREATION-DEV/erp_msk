@@ -37,12 +37,12 @@ export type SvExpenseSeedRow = {
 };
 
 /**
- * Synthèse OCR 2026-11-12 + confirmation Direction (statuts paiement) :
- * - Non payées (4) : Orange oct. CB503620261001 · Orange sept. CB503620260901 · EDM oct. · loyer nov.
- * - Payées (2) : Orange août CB503620260801 (passé Direction) · loyer oct. (OCR Pour acquit).
- * - Orange : pdftotext · EDM / Loyer : scans photo.
- * Correction Direction 2026-11-17 : sept. CB503620260901 n’est PAS payée (erreur humaine antérieure).
- * Date de paiement exacte inconnue → paidAt = échéance (ou émission) + note Direction.
+ * Synthèse OCR + confirmation Direction (statuts paiement) :
+ * - Non payées : Orange oct./sept. · EDM oct./nov. · loyer nov./déc.
+ * - Payées : Orange août · loyer oct. (OCR Pour acquit).
+ * - Orange : pdftotext · EDM / Loyer : scans OCR.
+ * Correction Direction 2026-11-17 : sept. CB503620260901 n’est PAS payée.
+ * Ajout 2026-12-03 : EDM nov. 705659 · loyer déc. 2026/01774.
  */
 export const SV_SEED_EXPENSE_INVOICES: SvExpenseSeedRow[] = [
   {
@@ -88,6 +88,27 @@ export const SV_SEED_EXPENSE_INVOICES: SvExpenseSeedRow[] = [
     payments: [],
   },
   {
+    sourceDocument: "docs/Fac-edm-novembre.pdf",
+    category: "EDM_ELECTRICITE",
+    status: "EMISE",
+    vendorName: "Énergie du Mali (EDM-S.A.)",
+    vendorRef: "012 30000034012 01",
+    number: "705659",
+    issuedAt: "2026-11-30",
+    dueAt: "2026-12-18",
+    periodStart: "2026-10-27",
+    periodEnd: "2026-11-26",
+    periodLabel: "11/2026",
+    totalHt: 32752,
+    totalVat: 5353,
+    totalTtc: 38105,
+    amountPaid: 0,
+    object: "EDM électricité — novembre 2026",
+    notes:
+      "OCR scan 2026-12-03. Centre LAFIABOUGOU · FACTURE N° 705659. HT 32 752 · Taxes 5 353 · TTC chèque 38 105 (talon). Non payée.",
+    payments: [],
+  },
+  {
     sourceDocument: "docs/Fac-location-novembre.pdf",
     category: "LOYER",
     status: "EMISE",
@@ -106,6 +127,27 @@ export const SV_SEED_EXPENSE_INVOICES: SvExpenseSeedRow[] = [
     object: "Loyer appartement — novembre 2026",
     notes:
       "OCR scan. 400 000 F · « 5 jours après réception ». Zone « Pour acquit » pré-imprimée — ne vaut pas preuve de paiement. Non payée (confirmation Direction).",
+    payments: [],
+  },
+  {
+    sourceDocument: "docs/FACTURE_LOYER_DEC.pdf",
+    category: "LOYER",
+    status: "EMISE",
+    vendorName: "Modibo Hamaye GAMBY",
+    vendorRef: "NIF 082243553N · GAMBYLA1/ACI1/ACI1/B4",
+    number: "2026/01774",
+    issuedAt: "2026-12-02",
+    dueAt: "2026-12-07",
+    periodStart: "2026-12-01",
+    periodEnd: "2026-12-31",
+    periodLabel: "Décembre 2026",
+    totalHt: 400000,
+    totalVat: 0,
+    totalTtc: 400000,
+    amountPaid: 0,
+    object: "Loyer appartement — décembre 2026",
+    notes:
+      "OCR scan 2026-12-03. FACTURE N° 2026/01774 · 400 000 F · « 5 jours après réception ». Non payée.",
     payments: [],
   },
   {

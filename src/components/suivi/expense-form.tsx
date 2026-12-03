@@ -82,9 +82,27 @@ export function SvExpenseForm() {
   }
 
   function applyOcr(fields: ExpenseOcrFields, warnings: string[]) {
-    setValues({ ...fields });
+    // Fusion partielle : ne pas écraser un champ déjà rempli par une valeur OCR vide.
+    setValues((prev) => ({
+      category: fields.category || prev.category,
+      vendorName: fields.vendorName || prev.vendorName,
+      vendorRef: fields.vendorRef || prev.vendorRef,
+      number: fields.number || prev.number,
+      issuedAt: fields.issuedAt || prev.issuedAt,
+      dueAt: fields.dueAt || prev.dueAt,
+      periodStart: fields.periodStart || prev.periodStart,
+      periodEnd: fields.periodEnd || prev.periodEnd,
+      periodLabel: fields.periodLabel || prev.periodLabel,
+      totalHt: fields.totalHt > 0 ? fields.totalHt : prev.totalHt,
+      totalVat: fields.totalVat > 0 ? fields.totalVat : prev.totalVat,
+      totalTtc: fields.totalTtc > 0 ? fields.totalTtc : prev.totalTtc,
+      object: fields.object || prev.object,
+      notes: fields.notes || prev.notes,
+    }));
     setOcrOk(true);
-    setOcrHint(warnings[0] ?? null);
+    setOcrHint(
+      warnings.length > 0 ? warnings.filter(Boolean).join(" · ") : null,
+    );
     setOcrError(null);
   }
 
@@ -137,7 +155,7 @@ export function SvExpenseForm() {
     await runOcr(async () => {
       const fd = new FormData();
       fd.set("file", file);
-      fd.set("categoryHint", values.category);
+      // Pas de categoryHint forcé : le document décide (Orange défaut UI cassait EDM/loyer).
       const result = await parseSvExpenseDocumentAction(fd);
       if (!result.ok) {
         setOcrError(result.error);
@@ -198,8 +216,11 @@ export function SvExpenseForm() {
             accept={ACCEPT}
             className="sr-only"
             tabIndex={-1}
-            disabled={busy}
             onChange={(e) => {
+              if (busy) {
+                e.target.value = "";
+                return;
+              }
               const f = e.target.files?.[0];
               if (f) assignFile(f, { autoRead: true });
             }}
