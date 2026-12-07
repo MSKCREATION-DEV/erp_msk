@@ -503,6 +503,38 @@ export function parseExpenseText(
   return { fields, detected, confidence, warnings };
 }
 
+/** Timeout serveur OCR — évite hang Vercel 300s (WASM manquant / cold start). */
+export const EXPENSE_OCR_TIMEOUT_MS = 35_000;
+
+async function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function ocrFailureMessage(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/timeout|trop longue/i.test(msg)) {
+    return "Lecture trop longue. Saisissez les champs à la main, ou Relire avec une photo JPEG/PNG.";
+  }
+  if (/ENOENT|wasm|Aborted|tesseract-core/i.test(msg)) {
+    return "Lecture automatique indisponible (moteur OCR). Saisissez à la main ou déposez une photo JPEG/PNG nette.";
+  }
+  return "Impossible de lire le document. Réessayez ou saisissez à la main.";
+}
+
 async function extractPdfText(bytes: Uint8Array): Promise<string> {
   const { extractText, getDocumentProxy } = await import("unpdf");
   const pdf = await getDocumentProxy(bytes);
@@ -510,16 +542,30 @@ async function extractPdfText(bytes: Uint8Array): Promise<string> {
   return text;
 }
 
+/**
+ * OCR image via Tesseract — chemins locaux explicites pour Vercel
+ * (sinon ENOENT sur `tesseract-core-relaxedsimd.wasm`).
+ */
 async function ocrImageBytes(bytes: Buffer | Uint8Array): Promise<string> {
+  const path = await import("node:path");
   const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker("fra+eng");
+  const corePath = path.join(
+    process.cwd(),
+    "node_modules",
+    "tesseract.js-core",
+  );
+  const worker = await createWorker("fra", 1, {
+    corePath,
+    cachePath: path.join("/tmp", "tesseract-cache"),
+    gzip: true,
+  });
   try {
     const {
       data: { text },
     } = await worker.recognize(Buffer.from(bytes));
     return text ?? "";
   } finally {
-    await worker.terminate();
+    await worker.terminate().catch(() => undefined);
   }
 }
 
@@ -539,7 +585,11 @@ export async function extractExpenseDocumentText(input: {
 
   if (mime.startsWith("image/")) {
     try {
-      const text = await ocrImageBytes(bytes);
+      const text = await withTimeout(
+        ocrImageBytes(bytes),
+        EXPENSE_OCR_TIMEOUT_MS,
+        "timeout",
+      );
       if (text.trim().length < MIN_TEXT_CHARS) {
         return {
           ok: false,
@@ -548,11 +598,8 @@ export async function extractExpenseDocumentText(input: {
         };
       }
       return { ok: true, text, source: "ocr-image" };
-    } catch {
-      return {
-        ok: false,
-        error: "Impossible de lire l’image. Réessayez ou saisissez à la main.",
-      };
+    } catch (err) {
+      return { ok: false, error: ocrFailureMessage(err) };
     }
   }
 
@@ -574,12 +621,19 @@ export async function extractExpenseDocumentText(input: {
 
   // PDF scanné : rendu page 1 + OCR (nécessite @napi-rs/canvas en Node)
   try {
-    const { renderPageAsImage } = await import("unpdf");
-    const png = await renderPageAsImage(new Uint8Array(bytes), 1, {
-      canvasImport: () => import("@napi-rs/canvas"),
-      scale: 2,
-    });
-    const text = await ocrImageBytes(new Uint8Array(png));
+    const text = await withTimeout(
+      (async () => {
+        const { renderPageAsImage } = await import("unpdf");
+        const png = await renderPageAsImage(new Uint8Array(bytes), 1, {
+          canvasImport: () => import("@napi-rs/canvas"),
+          // 1.5 : assez pour factures FR, plus rapide / léger que scale 2 sur Vercel
+          scale: 1.5,
+        });
+        return ocrImageBytes(new Uint8Array(png));
+      })(),
+      EXPENSE_OCR_TIMEOUT_MS,
+      "timeout",
+    );
     if (text.trim().length < MIN_TEXT_CHARS) {
       return {
         ok: false,
@@ -588,12 +642,8 @@ export async function extractExpenseDocumentText(input: {
       };
     }
     return { ok: true, text, source: "ocr-pdf-scan" };
-  } catch {
-    return {
-      ok: false,
-      error:
-        "Ce PDF semble scanné (sans texte). Déposez une photo JPEG/PNG, ou un PDF Orange numérique.",
-    };
+  } catch (err) {
+    return { ok: false, error: ocrFailureMessage(err) };
   }
 }
 

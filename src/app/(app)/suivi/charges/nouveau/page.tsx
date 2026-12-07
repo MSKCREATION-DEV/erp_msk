@@ -6,6 +6,8 @@ import { PageShell } from "@/components/ui/page-shell";
 import { SvExpenseForm } from "@/components/suivi/expense-form";
 
 export const metadata: Metadata = { title: "Nouvelle charge · Suivi" };
+/** OCR/scan peut rester lourd si l’API dédiée n’est pas utilisée. */
+export const maxDuration = 60;
 
 export default async function SuiviChargeNouveauPage() {
   const user = await requireUser();

@@ -13,7 +13,7 @@ Branche de travail : `dev`.
 | Route app | `/guides` |
 | Contenu source | `src/lib/guides/` (TypeScript typé + Zod) |
 | Manuels techniques | `docs/manuels/` (référence éditoriale) |
-| Dernière mise à jour | 2026-12-03 (Charges OCR : détection > type UI + EDM/loyer) |
+| Dernière mise à jour | 2026-12-07 (Charges OCR : WASM Vercel + timeout + API) |
 
 ### Légende statuts documentaires
 
@@ -196,6 +196,17 @@ créer · consulter · suivre · transformer · demander · dépanner — à ét
 ---
 
 ## 8. Changelog
+
+### 2026-12-07 — Charges OCR : WASM Vercel + timeout + saisie libre
+
+| | |
+|---|---|
+| Quoi | Prod : `ENOENT tesseract-core-relaxedsimd.wasm` + timeout **300s** → UI figée « Lecture du document… ». Fix : route `POST /api/suivi/charges/ocr` (`maxDuration` 60), tracing WASM, `corePath` local, timeout serveur 35s + client 45s, champs **éditables pendant la lecture**, défaut type Autre. |
+| Pourquoi | FACTURE_LOYER_DEC / scans bloquaient indéfiniment sur Vercel. |
+| Fichiers | `expense-ocr.ts`, `expense-form.tsx`, `api/suivi/charges/ocr/route.ts`, `next.config.ts`, `charges/nouveau/page.tsx`, ce suivi |
+| Statut doc | Procédure nouvelle charge → **`to_validate`** |
+| Routes | `/suivi/charges/nouveau` · `/api/suivi/charges/ocr` |
+| Dette | Qualité OCR scan dépend encore de Tesseract + canvas ; PDF Orange texte = chemin rapide |
 
 ### 2026-12-03 — Charges : OCR EDM/loyer + import nov./déc.
 

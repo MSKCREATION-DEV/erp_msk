@@ -5,8 +5,8 @@ import Link from "next/link";
 import { FileText, Loader2, Upload, X } from "lucide-react";
 import {
   createSvExpenseInvoice,
-  parseSvExpenseDocumentAction,
   type SvExpenseActionState,
+  type SvExpenseOcrState,
 } from "@/actions/suivi/expenses";
 import type { ExpenseOcrFields } from "@/lib/suivi/expense-ocr";
 import { FormShell } from "@/components/ui/form-shell";
@@ -29,6 +29,8 @@ const ACCEPT_TYPES = new Set([
   "image/webp",
 ]);
 const MAX_BYTES = 12 * 1024 * 1024;
+/** Abort client avant le hang Vercel 300s. */
+const CLIENT_OCR_TIMEOUT_MS = 45_000;
 
 const fieldClass =
   "mt-1.5 w-full rounded-lg border border-msk-ink/15 bg-white px-3 py-2 text-sm text-msk-ink placeholder:text-msk-ink/35 focus-visible:border-msk-blue/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-msk-blue/20 disabled:cursor-not-allowed disabled:opacity-60";
@@ -40,7 +42,7 @@ function formatFileSize(bytes: number): string {
 }
 
 const emptyValues = (): FormValues => ({
-  category: "ORANGE_INTERNET",
+  category: "AUTRE",
   vendorName: "",
   vendorRef: "",
   number: "",
@@ -56,8 +58,31 @@ const emptyValues = (): FormValues => ({
   notes: "",
 });
 
+function mergeOcrFields(
+  prev: FormValues,
+  fields: ExpenseOcrFields,
+): FormValues {
+  return {
+    category: fields.category || prev.category,
+    vendorName: fields.vendorName || prev.vendorName,
+    vendorRef: fields.vendorRef || prev.vendorRef,
+    number: fields.number || prev.number,
+    issuedAt: fields.issuedAt || prev.issuedAt,
+    dueAt: fields.dueAt || prev.dueAt,
+    periodStart: fields.periodStart || prev.periodStart,
+    periodEnd: fields.periodEnd || prev.periodEnd,
+    periodLabel: fields.periodLabel || prev.periodLabel,
+    totalHt: fields.totalHt > 0 ? fields.totalHt : prev.totalHt,
+    totalVat: fields.totalVat > 0 ? fields.totalVat : prev.totalVat,
+    totalTtc: fields.totalTtc > 0 ? fields.totalTtc : prev.totalTtc,
+    object: fields.object || prev.object,
+    notes: fields.notes || prev.notes,
+  };
+}
+
 export function SvExpenseForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const [values, setValues] = useState<FormValues>(emptyValues);
   const [ocrOk, setOcrOk] = useState(false);
   const [ocrHint, setOcrHint] = useState<string | null>(null);
@@ -75,30 +100,12 @@ export function SvExpenseForm() {
   >(createSvExpenseInvoice, null);
   useActionStateToast(state);
 
-  const busy = pending || ocrPending;
-
   function patch<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
   function applyOcr(fields: ExpenseOcrFields, warnings: string[]) {
-    // Fusion partielle : ne pas écraser un champ déjà rempli par une valeur OCR vide.
-    setValues((prev) => ({
-      category: fields.category || prev.category,
-      vendorName: fields.vendorName || prev.vendorName,
-      vendorRef: fields.vendorRef || prev.vendorRef,
-      number: fields.number || prev.number,
-      issuedAt: fields.issuedAt || prev.issuedAt,
-      dueAt: fields.dueAt || prev.dueAt,
-      periodStart: fields.periodStart || prev.periodStart,
-      periodEnd: fields.periodEnd || prev.periodEnd,
-      periodLabel: fields.periodLabel || prev.periodLabel,
-      totalHt: fields.totalHt > 0 ? fields.totalHt : prev.totalHt,
-      totalVat: fields.totalVat > 0 ? fields.totalVat : prev.totalVat,
-      totalTtc: fields.totalTtc > 0 ? fields.totalTtc : prev.totalTtc,
-      object: fields.object || prev.object,
-      notes: fields.notes || prev.notes,
-    }));
+    setValues((prev) => mergeOcrFields(prev, fields));
     setOcrOk(true);
     setOcrHint(
       warnings.length > 0 ? warnings.filter(Boolean).join(" · ") : null,
@@ -107,6 +114,8 @@ export function SvExpenseForm() {
   }
 
   function clearFile() {
+    abortRef.current?.abort();
+    abortRef.current = null;
     if (fileInputRef.current) fileInputRef.current.value = "";
     setSelectedFile(null);
     setOcrOk(false);
@@ -116,7 +125,9 @@ export function SvExpenseForm() {
 
   function assignFile(file: File, { autoRead }: { autoRead: boolean }) {
     if (!ACCEPT_TYPES.has(file.type)) {
-      setOcrError("Format non pris en charge. Utilisez un PDF, JPEG, PNG ou WebP.");
+      setOcrError(
+        "Format non pris en charge. Utilisez un PDF, JPEG, PNG ou WebP.",
+      );
       setOcrOk(false);
       return;
     }
@@ -153,16 +164,43 @@ export function SvExpenseForm() {
     setOcrHint(null);
 
     await runOcr(async () => {
-      const fd = new FormData();
-      fd.set("file", file);
-      // Pas de categoryHint forcé : le document décide (Orange défaut UI cassait EDM/loyer).
-      const result = await parseSvExpenseDocumentAction(fd);
-      if (!result.ok) {
-        setOcrError(result.error);
+      abortRef.current?.abort();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      const timer = setTimeout(() => ctrl.abort(), CLIENT_OCR_TIMEOUT_MS);
+
+      try {
+        const fd = new FormData();
+        fd.set("file", file);
+        const res = await fetch("/api/suivi/charges/ocr", {
+          method: "POST",
+          body: fd,
+          signal: ctrl.signal,
+        });
+        const result = (await res.json()) as SvExpenseOcrState;
+        if (!result.ok) {
+          setOcrError(result.error);
+          setOcrOk(false);
+          return;
+        }
+        applyOcr(result.fields, result.warnings);
+      } catch (err) {
+        if (ctrl.signal.aborted) {
+          setOcrError(
+            "Lecture trop longue. Complétez à la main, ou Relire avec une photo nette.",
+          );
+        } else {
+          setOcrError(
+            err instanceof Error
+              ? err.message
+              : "Impossible de lire le document.",
+          );
+        }
         setOcrOk(false);
-        return;
+      } finally {
+        clearTimeout(timer);
+        if (abortRef.current === ctrl) abortRef.current = null;
       }
-      applyOcr(result.fields, result.warnings);
     });
   }
 
@@ -177,7 +215,7 @@ export function SvExpenseForm() {
             >
               Annuler
             </Link>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={pending}>
               {pending ? "Enregistrement…" : "Enregistrer la charge"}
             </Button>
           </div>
@@ -199,7 +237,8 @@ export function SvExpenseForm() {
             </h2>
             <p className="mt-1 text-sm text-msk-ink/55">
               Déposez la facture (Orange, EDM, loyer…) — les champs se
-              remplissent. Corrigez seulement ce qui est faux.
+              remplissent. Vous pouvez corriger ou saisir à la main à tout
+              moment.
             </p>
           </div>
 
@@ -217,7 +256,7 @@ export function SvExpenseForm() {
             className="sr-only"
             tabIndex={-1}
             onChange={(e) => {
-              if (busy) {
+              if (pending || ocrPending) {
                 e.target.value = "";
                 return;
               }
@@ -229,30 +268,32 @@ export function SvExpenseForm() {
           <div
             key="sv-expense-dropzone"
             role="button"
-            tabIndex={!selectedFile && !busy ? 0 : -1}
+            tabIndex={!selectedFile && !pending && !ocrPending ? 0 : -1}
             hidden={Boolean(selectedFile)}
             aria-hidden={Boolean(selectedFile)}
             aria-controls="file"
             aria-label="Déposer le justificatif ou parcourir"
             onKeyDown={(e) => {
-              if (selectedFile || busy) return;
+              if (selectedFile || pending || ocrPending) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 fileInputRef.current?.click();
               }
             }}
             onClick={() => {
-              if (!selectedFile && !busy) fileInputRef.current?.click();
+              if (!selectedFile && !pending && !ocrPending) {
+                fileInputRef.current?.click();
+              }
             }}
             onDragEnter={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              if (!selectedFile && !busy) setDragOver(true);
+              if (!selectedFile && !pending && !ocrPending) setDragOver(true);
             }}
             onDragOver={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              if (!selectedFile && !busy) setDragOver(true);
+              if (!selectedFile && !pending && !ocrPending) setDragOver(true);
             }}
             onDragLeave={(e) => {
               e.preventDefault();
@@ -263,7 +304,7 @@ export function SvExpenseForm() {
               e.preventDefault();
               e.stopPropagation();
               setDragOver(false);
-              if (selectedFile || busy) return;
+              if (selectedFile || pending || ocrPending) return;
               const f = e.dataTransfer.files?.[0];
               if (f) assignFile(f, { autoRead: true });
             }}
@@ -273,7 +314,7 @@ export function SvExpenseForm() {
               dragOver
                 ? "border-msk-blue bg-msk-blue/5"
                 : "border-msk-ink/15 bg-msk-chalk/50 hover:border-msk-blue/40 hover:bg-msk-blue/4",
-              busy && "pointer-events-none opacity-60",
+              (pending || ocrPending) && "pointer-events-none opacity-60",
             )}
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-msk-blue/10 text-msk-blue">
@@ -292,7 +333,7 @@ export function SvExpenseForm() {
               type="button"
               variant="secondary"
               size="sm"
-              disabled={busy || Boolean(selectedFile)}
+              disabled={pending || ocrPending || Boolean(selectedFile)}
               onClick={(e) => {
                 e.stopPropagation();
                 fileInputRef.current?.click();
@@ -349,7 +390,7 @@ export function SvExpenseForm() {
                   size="sm"
                   hidden={ocrPending || ocrOk}
                   className={cn((ocrPending || ocrOk) && "hidden")}
-                  disabled={busy || !selectedFile}
+                  disabled={pending || ocrPending || !selectedFile}
                   onClick={() => void runDocumentRead()}
                 >
                   {ocrError ? "Relire" : "Lire"}
@@ -358,7 +399,7 @@ export function SvExpenseForm() {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  disabled={busy || !selectedFile}
+                  disabled={pending || !selectedFile}
                   aria-label="Retirer le fichier"
                   className="px-2 text-msk-ink/50 hover:text-msk-coral"
                   onClick={clearFile}
@@ -386,7 +427,7 @@ export function SvExpenseForm() {
                 type="button"
                 variant="secondary"
                 size="sm"
-                disabled={busy}
+                disabled={pending || ocrPending}
                 onClick={() => void runDocumentRead()}
               >
                 {ocrPending ? "Lecture…" : "Relire"}
@@ -399,7 +440,13 @@ export function SvExpenseForm() {
               className="mt-3 rounded-lg border border-msk-coral/30 bg-msk-coral/5 px-3 py-2 text-sm text-msk-coral"
               role="alert"
             >
-              {ocrError} — vous pouvez remplir le formulaire à la main.
+              {ocrError}
+            </p>
+          ) : null}
+
+          {ocrPending ? (
+            <p className="mt-3 text-xs text-msk-ink/50" role="status">
+              Les champs restent modifiables pendant la lecture.
             </p>
           ) : null}
         </section>
@@ -411,12 +458,12 @@ export function SvExpenseForm() {
               required
               value={values.category}
               onChange={(v) =>
-                patch("category", (v ?? "ORANGE_INTERNET") as FormValues["category"])
+                patch("category", (v ?? "AUTRE") as FormValues["category"])
               }
               options={SV_EXPENSE_CATEGORY_OPTIONS}
               placeholder="Choisir…"
               modalTitle="Type de charge"
-              disabled={busy}
+              disabled={pending}
             />
             <input type="hidden" name="category" value={values.category} />
           </div>
@@ -432,7 +479,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("vendorName", e.target.value)}
               placeholder="Ex. Orange Mali"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -444,7 +491,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("number", e.target.value)}
               placeholder="Ex. CB503620261001"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -456,7 +503,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("vendorRef", e.target.value)}
               placeholder="Compte, NIF, client…"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -471,7 +518,7 @@ export function SvExpenseForm() {
               value={values.issuedAt}
               onChange={(e) => patch("issuedAt", e.target.value)}
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -483,7 +530,7 @@ export function SvExpenseForm() {
               value={values.dueAt}
               onChange={(e) => patch("dueAt", e.target.value)}
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -495,7 +542,7 @@ export function SvExpenseForm() {
               value={values.periodStart}
               onChange={(e) => patch("periodStart", e.target.value)}
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -507,7 +554,7 @@ export function SvExpenseForm() {
               value={values.periodEnd}
               onChange={(e) => patch("periodEnd", e.target.value)}
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -519,7 +566,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("periodLabel", e.target.value)}
               placeholder="Ex. Octobre 2026"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -533,7 +580,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("totalHt", Number(e.target.value) || 0)}
               placeholder="0"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -547,7 +594,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("totalVat", Number(e.target.value) || 0)}
               placeholder="0"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div>
@@ -564,7 +611,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("totalTtc", Number(e.target.value) || 0)}
               placeholder="Ex. 85149"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div className="sm:col-span-2 lg:col-span-3">
@@ -576,7 +623,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("object", e.target.value)}
               placeholder="Ex. Orange Internet — octobre 2026"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
           <div className="sm:col-span-2 lg:col-span-3">
@@ -589,7 +636,7 @@ export function SvExpenseForm() {
               onChange={(e) => patch("notes", e.target.value)}
               placeholder="Détail utile…"
               className={fieldClass}
-              disabled={busy}
+              disabled={pending}
             />
           </div>
         </div>
