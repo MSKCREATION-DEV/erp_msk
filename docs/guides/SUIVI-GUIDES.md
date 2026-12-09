@@ -13,7 +13,7 @@ Branche de travail : `dev`.
 | Route app | `/guides` |
 | Contenu source | `src/lib/guides/` (TypeScript typé + Zod) |
 | Manuels techniques | `docs/manuels/` (référence éditoriale) |
-| Dernière mise à jour | 2026-12-07 (Charges OCR : WASM Vercel + timeout + API) |
+| Dernière mise à jour | 2026-12-09 (Auth : PasswordInput œil + validation MDP temps réel) |
 
 ### Légende statuts documentaires
 
@@ -196,6 +196,16 @@ créer · consulter · suivre · transformer · demander · dépanner — à ét
 ---
 
 ## 8. Changelog
+
+### 2026-12-09 — Auth : `PasswordInput` (œil afficher/masquer) + formulaires MDP
+
+| | |
+|---|---|
+| Quoi | Primitive `PasswordInput` (`Eye`/`EyeOff`, accessibilité WCAG, focus conservé) déployée partout (`/login`, `/changer-mot-de-passe`, `/reinitialiser-mot-de-passe`). Formulaires alignés charte MSK (`FieldLabel` `*` coral, conservation valeurs si erreur, détection Verr. Maj, barre de force + critères live 10+ car./maj/min/chiffre + vérification correspondance). |
+| Pourquoi | Meilleure UX de saisie mot de passe et conformité normes formulaires ERP. |
+| Fichiers | `components/ui/password-input.tsx`, `lib/auth/password-rules.ts` (+ test), `components/auth/login-form.tsx`, `components/auth/change-password-form.tsx`, ce suivi |
+| Statut doc | Parcours connexion / changement MDP → **`to_validate`** |
+| Routes | `/login` · `/changer-mot-de-passe` · `/reinitialiser-mot-de-passe` |
 
 ### 2026-12-07 — Charges OCR : WASM Vercel + timeout + saisie libre
 
