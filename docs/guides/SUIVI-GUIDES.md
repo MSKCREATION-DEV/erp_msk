@@ -13,7 +13,7 @@ Branche de travail : `dev`.
 | Route app | `/guides` |
 | Contenu source | `src/lib/guides/` (TypeScript typé + Zod) |
 | Manuels techniques | `docs/manuels/` (référence éditoriale) |
-| Dernière mise à jour | 2026-12-10 (Responsive @container : barres d’actions, bandeaux hero, grilles KPI) |
+| Dernière mise à jour | 2026-12-10 (Fiches prospect/client : actions rapides icônes dans le bandeau hero) |
 
 ### Légende statuts documentaires
 
@@ -201,7 +201,7 @@ créer · consulter · suivre · transformer · demander · dépanner — à ét
 
 | | |
 |---|---|
-| Quoi | Audit plateforme laptop (Dell XPS / ~1000 px utiles après sidebar). Ajout primitives `@container` dans `layout-grids.ts` (`gridHeroAmounts2/3/4`, `detailActionBar`, `gridDetailSplit`, `gridSplit2`, `gridSplit5`). Fiche prospect : suppression séparateur vertical flottant `w-px`, 1 seul CTA primaire bleu (`Enregistrer une action`), suppression doublon `OriginChip` bandeau. Retrait des `sm:min-w-*` / `sm:max-w-[min(100%,36rem)]` / mix `@lg:`+`lg:border-r` sur toutes les fiches détail + TB Suivi + Compta client. |
+| Quoi | Audit plateforme laptop (Dell XPS / ~1000 px utiles après sidebar). Ajout primitives `@container` dans `layout-grids.ts` (`gridHeroAmounts2/3/4`, `detailActionBar`, `gridDetailSplit`, `gridSplit2`, `gridSplit5`). Fiche prospect & fiche client : délocalisation **Modifier · Affecter · Supprimer** en boutons **icône seule (`h-9 w-9`)** dans la card Entreprise/Client juste sous les montants (`Budget/Offre/Relance` ou `Facturé/Encaissé/Créances/Retard`) ; barre d’actions allégée (1 seul CTA primaire bleu `Enregistrer une action`, suppression séparateur `w-px` et doublon `OriginChip`). Retrait des `sm:min-w-*` / `sm:max-w-[min(100%,36rem)]` / mix `@lg:`+`lg:border-r` sur toutes les fiches détail + TB Suivi + Compta client. |
 | Pourquoi | Décalages, wraps cassés et éléments compressés sur écrans laptop (sidebar + viewport `sm:`/`lg:`). |
 | Fichiers | `lib/ui/layout-grids.ts`, `components/ui/{page-header,detail-hero-amount}.tsx`, `components/crm/{prospect-detail-actions,prospect-quote-cta}.tsx`, `components/admin/user-profile-card.tsx`, fiches détail (`crm/prospects`, `commercial/clients`, `suivi/{charges,factures,clients,absences,retards,tableau-de-bord}`, `comptabilite/clients`, `espace/profil`), ce suivi |
 | Statut doc | Fiches détail → **`to_validate`** |

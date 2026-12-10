@@ -27,6 +27,7 @@ export function HardDeleteConfirmControl({
   preview,
   onConfirm,
   compact = false,
+  iconOnly = false,
   triggerLabel = "Supprimer",
   className,
 }: {
@@ -34,6 +35,7 @@ export function HardDeleteConfirmControl({
   preview: () => Promise<PreviewResult>;
   onConfirm: () => Promise<{ ok: boolean; error?: string }>;
   compact?: boolean;
+  iconOnly?: boolean;
   triggerLabel?: string;
   className?: string;
 }) {
@@ -97,6 +99,17 @@ export function HardDeleteConfirmControl({
     <div className={cn(className)}>
       {compact ? (
         <ActionMenu items={menuItems} label={`Actions — ${entityLabel}`} />
+      ) : iconOnly ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={openModal}
+          aria-label={triggerLabel}
+          title={triggerLabel}
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-msk-coral/25 bg-white text-msk-coral transition hover:border-msk-coral/50 hover:bg-msk-coral/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-msk-coral/30 disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden />
+        </button>
       ) : (
         <Button
           type="button"

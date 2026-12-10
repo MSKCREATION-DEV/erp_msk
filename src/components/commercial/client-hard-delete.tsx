@@ -11,11 +11,13 @@ export function ClientHardDeleteControl({
   clientId,
   entityLabel,
   compact = false,
+  iconOnly = false,
   className,
 }: {
   clientId: string;
   entityLabel: string;
   compact?: boolean;
+  iconOnly?: boolean;
   className?: string;
 }) {
   const preview = useCallback(
@@ -35,6 +37,7 @@ export function ClientHardDeleteControl({
       preview={preview}
       onConfirm={onConfirm}
       compact={compact}
+      iconOnly={iconOnly}
       triggerLabel="Supprimer"
       className={className}
     />

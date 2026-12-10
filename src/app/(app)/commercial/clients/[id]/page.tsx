@@ -38,7 +38,10 @@ import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
 import { gridDetailSplit, gridHeroAmounts4 } from "@/lib/ui/layout-grids";
 import { DocPdfThumb } from "@/components/commercial/doc-pdf-thumb";
 import { ContractDocActions } from "@/components/commercial/contract-doc-actions";
-import { ClientDetailActions } from "@/components/commercial/client-detail-actions";
+import {
+  ClientDetailActions,
+  ClientHeroQuickActions,
+} from "@/components/commercial/client-detail-actions";
 import { ClientReassignForm } from "@/components/commercial/client-reassign-form";
 import { OriginChip } from "@/components/crm/origin-chip";
 import { SocialNetworkBadges } from "@/components/crm/social-network-badges";
@@ -459,48 +462,56 @@ export default async function CommercialClientDetailPage({
               </div>
             </div>
 
-            <div className={gridHeroAmounts4}>
-              <DetailHeroAmount
-                label="Facturé"
-                value={formatComMoney(fin.totalInvoiced)}
-              />
-              <DetailHeroAmount
-                label="Encaissé"
-                value={formatComMoney(fin.totalPaidAllocated)}
-              />
-              <DetailHeroAmount
-                label="Créances"
-                value={formatComMoney(fin.openReceivable)}
-                emphasize={fin.openReceivable > 0}
-              />
-              <DetailHeroAmount
-                label="Retard"
-                value={formatComMoney(fin.overdueAmount)}
-                emphasize={fin.overdueAmount > 0}
+            <div className="flex w-full min-w-0 flex-col gap-2.5 @4xl:w-auto @4xl:shrink-0">
+              <div className={gridHeroAmounts4}>
+                <DetailHeroAmount
+                  label="Facturé"
+                  value={formatComMoney(fin.totalInvoiced)}
+                />
+                <DetailHeroAmount
+                  label="Encaissé"
+                  value={formatComMoney(fin.totalPaidAllocated)}
+                />
+                <DetailHeroAmount
+                  label="Créances"
+                  value={formatComMoney(fin.openReceivable)}
+                  emphasize={fin.openReceivable > 0}
+                />
+                <DetailHeroAmount
+                  label="Retard"
+                  value={formatComMoney(fin.overdueAmount)}
+                  emphasize={fin.overdueAmount > 0}
+                />
+              </div>
+
+              <ClientHeroQuickActions
+                clientId={client.id}
+                clientName={client.name}
+                canEdit={canEdit}
+                canDelete={canDelete}
+                initial={{
+                  name: client.name,
+                  contactName: client.contactName ?? "",
+                  phone: client.phone ?? "",
+                  email: client.email ?? "",
+                  city: client.city ?? "",
+                  country: client.country,
+                  address: client.address ?? "",
+                  notes: client.notes ?? "",
+                  includeTravelDefault: client.includeTravelDefault,
+                }}
               />
             </div>
           </div>
 
-          <div className="mt-5 border-t border-msk-ink/6 pt-4">
-            <ClientDetailActions
-              clientId={client.id}
-              clientName={client.name}
-              canEdit={canEdit}
-              canCreateQuote={canCreateQuote}
-              canDelete={canDelete}
-              initial={{
-                name: client.name,
-                contactName: client.contactName ?? "",
-                phone: client.phone ?? "",
-                email: client.email ?? "",
-                city: client.city ?? "",
-                country: client.country,
-                address: client.address ?? "",
-                notes: client.notes ?? "",
-                includeTravelDefault: client.includeTravelDefault,
-              }}
-            />
-          </div>
+          {canCreateQuote && !COM_DOCS_GATED ? (
+            <div className="mt-5 border-t border-msk-ink/6 pt-4">
+              <ClientDetailActions
+                clientId={client.id}
+                canCreateQuote={canCreateQuote}
+              />
+            </div>
+          ) : null}
         </div>
       </Surface>
 

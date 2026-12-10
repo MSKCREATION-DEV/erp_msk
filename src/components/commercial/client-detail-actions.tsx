@@ -14,55 +14,51 @@ import { ClientHardDeleteControl } from "@/components/commercial/client-hard-del
 import { COM_DOCS_GATED } from "@/lib/commercial/gates";
 
 /**
- * Actions fiche client — Modifier · Nouveau devis · Supprimer (si droit).
+ * Actions rapides icône-only (Modifier · Supprimer) — placées sous les montants
+ * dans le bandeau identité de la fiche client (même canon que fiche prospect).
  */
-export function ClientDetailActions({
+export function ClientHeroQuickActions({
   clientId,
   clientName,
   canEdit,
-  canCreateQuote,
   canDelete,
   initial,
 }: {
   clientId: string;
   clientName: string;
   canEdit: boolean;
-  canCreateQuote: boolean;
   canDelete?: boolean;
   initial: ClientFormInitial;
 }) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
-  const showNewQuote = canCreateQuote && !COM_DOCS_GATED;
 
-  if (!canEdit && !showNewQuote && !canDelete) return null;
+  if (!canEdit && !canDelete) return null;
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className="flex items-center justify-end gap-1.5"
+        aria-label="Actions rapides du dossier"
+      >
         {canEdit ? (
           <Button
             type="button"
             variant="secondary"
             size="sm"
+            className="h-9 w-9 px-0"
+            aria-label="Modifier le client"
+            title="Modifier"
             onClick={() => setEditOpen(true)}
           >
             <Pencil className="h-4 w-4" aria-hidden />
-            Modifier
           </Button>
-        ) : null}
-        {showNewQuote ? (
-          <ActionLink
-            href={`/commercial/devis/nouveau?clientId=${clientId}`}
-            icon={FilePlus2}
-          >
-            Nouveau devis
-          </ActionLink>
         ) : null}
         {canDelete ? (
           <ClientHardDeleteControl
             clientId={clientId}
             entityLabel={clientName}
+            iconOnly
           />
         ) : null}
       </div>
@@ -91,5 +87,30 @@ export function ClientDetailActions({
         </Modal>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Actions métier fiche client — Nouveau devis (si actif et autorisé).
+ */
+export function ClientDetailActions({
+  clientId,
+  canCreateQuote,
+}: {
+  clientId: string;
+  canCreateQuote: boolean;
+}) {
+  const showNewQuote = canCreateQuote && !COM_DOCS_GATED;
+  if (!showNewQuote) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <ActionLink
+        href={`/commercial/devis/nouveau?clientId=${clientId}`}
+        icon={FilePlus2}
+      >
+        Nouveau devis
+      </ActionLink>
+    </div>
   );
 }

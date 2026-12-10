@@ -173,6 +173,7 @@ export function AssignProspectForm({
         type="button"
         variant={triggerVariant}
         size={triggerSize}
+        className={iconOnly ? "h-9 w-9 px-0" : undefined}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();

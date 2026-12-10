@@ -389,11 +389,10 @@ export default async function CrmProspectDetailPage({
 
   const canLog =
     canMutate && hasPermission(user, "crm.activity.log");
+  const showHeroQuickActions = canEdit || canReassign || canDeleteProspect;
   const showActionToolbar =
     canEdit ||
-    canReassign ||
     canLog ||
-    canDeleteProspect ||
     hasPermission(user, "crm.scripts.view") ||
     canCreateQuote ||
     canManageClients;
@@ -559,28 +558,73 @@ export default async function CrmProspectDetailPage({
               </div>
             </div>
 
-            <div className={gridHeroAmounts3}>
-              <DetailHeroAmount
-                label="Budget"
-                value={
-                  deal.budgetXof != null ? formatXof(deal.budgetXof) : "—"
-                }
-              />
-              <DetailHeroAmount
-                label="Offre"
-                value={
-                  offerPrice != null
-                    ? formatXof(offerPrice)
-                    : offerName
-                      ? "Sans montant"
-                      : "—"
-                }
-              />
-              <DetailHeroAmount
-                label="Relance"
-                value={followUpLabel}
-                emphasize={overdue}
-              />
+            <div className="flex w-full min-w-0 flex-col gap-2.5 @3xl:w-auto @3xl:shrink-0">
+              <div className={gridHeroAmounts3}>
+                <DetailHeroAmount
+                  label="Budget"
+                  value={
+                    deal.budgetXof != null ? formatXof(deal.budgetXof) : "—"
+                  }
+                />
+                <DetailHeroAmount
+                  label="Offre"
+                  value={
+                    offerPrice != null
+                      ? formatXof(offerPrice)
+                      : offerName
+                        ? "Sans montant"
+                        : "—"
+                  }
+                />
+                <DetailHeroAmount
+                  label="Relance"
+                  value={followUpLabel}
+                  emphasize={overdue}
+                />
+              </div>
+
+              {showHeroQuickActions ? (
+                <div
+                  className="flex items-center justify-end gap-1.5"
+                  aria-label="Actions rapides du dossier"
+                >
+                  {canEdit ? (
+                    <Link
+                      prefetch={false}
+                      href={`/crm/prospects/${deal.id}/edit`}
+                      aria-label="Modifier le prospect"
+                      title="Modifier"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-msk-ink/12 bg-white text-msk-ink/70 transition hover:border-msk-blue/30 hover:bg-msk-chalk hover:text-msk-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-msk-blue/30"
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden />
+                    </Link>
+                  ) : null}
+                  {canReassign ? (
+                    <AssignProspectForm
+                      commercials={reassignCandidates}
+                      opportunityId={deal.id}
+                      currentOwnerId={deal.ownerId}
+                      prospects={[
+                        {
+                          id: deal.id,
+                          label: deal.organization.name,
+                          ownerId: deal.ownerId,
+                          ownerLabel: `${deal.owner.firstName} ${deal.owner.lastName}`,
+                        },
+                      ]}
+                      triggerLabel="Affecter"
+                      iconOnly
+                    />
+                  ) : null}
+                  {canDeleteProspect ? (
+                    <ProspectHardDeleteControl
+                      opportunityId={deal.id}
+                      entityLabel={deal.organization.name}
+                      iconOnly
+                    />
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -608,35 +652,10 @@ export default async function CrmProspectDetailPage({
         </div>
       </Surface>
 
-      {/* Barre d’actions — secondaire méta/nav à gauche, pipeline/conversion à droite. */}
+      {/* Barre d’actions métier — outils à gauche, pipeline/conversion à droite. */}
       {showActionToolbar ? (
         <Surface className={cn(detailActionBar, "p-3 sm:p-4")}>
           <div className="flex flex-wrap items-center gap-2">
-            {canEdit ? (
-              <ActionLink
-                href={`/crm/prospects/${deal.id}/edit`}
-                icon={Pencil}
-                variant="secondary"
-              >
-                Modifier
-              </ActionLink>
-            ) : null}
-            {canReassign ? (
-              <AssignProspectForm
-                commercials={reassignCandidates}
-                opportunityId={deal.id}
-                currentOwnerId={deal.ownerId}
-                prospects={[
-                  {
-                    id: deal.id,
-                    label: deal.organization.name,
-                    ownerId: deal.ownerId,
-                    ownerLabel: `${deal.owner.firstName} ${deal.owner.lastName}`,
-                  },
-                ]}
-                triggerLabel="Affecter"
-              />
-            ) : null}
             {hasPermission(user, "crm.scripts.view") ? (
               <ActionLink
                 href={buildScriptsHref({
@@ -667,12 +686,6 @@ export default async function CrmProspectDetailPage({
               >
                 Planifier un RDV
               </ActionLink>
-            ) : null}
-            {canDeleteProspect ? (
-              <ProspectHardDeleteControl
-                opportunityId={deal.id}
-                entityLabel={deal.organization.name}
-              />
             ) : null}
           </div>
 
