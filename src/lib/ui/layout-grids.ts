@@ -1,10 +1,10 @@
 /**
- * Grilles adaptatives — largeur du **contenu** (`@container` sur `<main>`),
- * via `auto-fit` + `minmax` (pas de `xl:` viewport).
+ * Grilles & layouts adaptatifs — largeur du **contenu** (`@container` sur `<main>`),
+ * via `auto-fit` + `minmax` et container queries `@*` (pas de `sm:`/`lg:`/`xl:` viewport).
  *
- * Cible laptop fréquente : **1366×768** + sidebar ≈ **1000–1100 px** utiles.
- * À 100 % zoom, 3 cartes « hub » (~22 rem min) → **2 colonnes** (pas de coupe).
- * Zoom navigateur 75 % n’est **pas** une solution produit.
+ * Cible laptop fréquente (Dell XPS / 1280–1366 px + sidebar 224–248 px) :
+ * ≈ **950–1100 px** utiles. Les composants réagissent à l’espace réel disponible,
+ * jamais à une largeur en dur.
  *
  * Formule : `minmax(min(100%, Xrem), 1fr)` — X = largeur mini d’une carte ;
  * le nombre de colonnes = floor(largeur_contenu / X).
@@ -42,3 +42,31 @@ export const gridCards4 =
 /** Tuiles GED. */
 export const gridGedTiles =
   "grid min-w-0 gap-3 p-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))]";
+
+/**
+ * Tuiles montants / KPI en-tête de fiche (`DetailHeroAmount` / `Stat`).
+ * Jamais de `min-w-*` figé : pleine largeur fluide sur laptop serré,
+ * aligné à droite en colonnes propres dès que le conteneur respire.
+ */
+export const gridHeroAmounts2 =
+  "grid w-full min-w-0 gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))] @3xl:w-auto @3xl:shrink-0 @3xl:grid-cols-2";
+
+export const gridHeroAmounts3 =
+  "grid w-full min-w-0 gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))] @3xl:w-auto @3xl:shrink-0 @3xl:grid-cols-3";
+
+export const gridHeroAmounts4 =
+  "grid w-full min-w-0 gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] @4xl:w-auto @4xl:shrink-0 @4xl:grid-cols-4";
+
+/** Barre d’actions sur fiche détail — pile proprement sous `@3xl`, 2 groupes alignés au-dessus. */
+export const detailActionBar =
+  "flex flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:justify-between";
+
+/** Bandeau méta 2 colonnes asymétriques (`1.4fr / 1fr`) basé sur `@container`. */
+export const gridDetailSplit =
+  "grid min-w-0 gap-0 @3xl:grid-cols-[1.4fr_1fr]";
+
+/** Grille 2 colonnes contenu fiche — basée sur `@container` (évite écrasement avec sidebar). */
+export const gridSplit2 = "grid min-w-0 gap-5 @3xl:grid-cols-2";
+
+/** Grille 5 colonnes (graphiques 3+2 TB Suivi) — basée sur `@container`. */
+export const gridSplit5 = "grid min-w-0 gap-3 @4xl:grid-cols-5";

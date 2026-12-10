@@ -39,6 +39,7 @@ import { Badge } from "@/components/ui/badge";
 import { SvExpenseDetailActions } from "@/components/suivi/expense-detail-actions";
 import { SvExpensePaymentReceiptModal } from "@/components/suivi/expense-payment-receipt-modal";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
+import { gridHeroAmounts3 } from "@/lib/ui/layout-grids";
 
 export const metadata: Metadata = { title: "Charge · Suivi" };
 
@@ -185,7 +186,7 @@ export default async function SuiviChargeDetailPage({
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:min-w-72">
+            <div className={gridHeroAmounts3}>
               <DetailHeroAmount
                 label="TTC"
                 value={formatSvXof(invoice.totalTtc)}

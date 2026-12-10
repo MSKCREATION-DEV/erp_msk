@@ -43,6 +43,11 @@ import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
 import { ActionLink } from "@/components/ui/action-link";
+import {
+  detailActionBar,
+  gridDetailSplit,
+  gridHeroAmounts3,
+} from "@/lib/ui/layout-grids";
 import { ProspectDetailActions } from "@/components/crm/prospect-detail-actions";
 import { AssignProspectForm } from "@/components/crm/assign-prospect-form";
 import { AssignmentRequestForm } from "@/components/crm/assignment-request-form";
@@ -549,15 +554,12 @@ export default async function CrmProspectDetailPage({
                     <span className="text-msk-ink/45">
                       Suivi par {deal.owner.firstName} {deal.owner.lastName}
                     </span>
-                    {deal.source ? (
-                      <OriginChip source={deal.source} />
-                    ) : null}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:min-w-72">
+            <div className={gridHeroAmounts3}>
               <DetailHeroAmount
                 label="Budget"
                 value={
@@ -606,9 +608,9 @@ export default async function CrmProspectDetailPage({
         </div>
       </Surface>
 
-      {/* Barre d’actions — secondaire méta/nav à gauche, conversion à droite. */}
+      {/* Barre d’actions — secondaire méta/nav à gauche, pipeline/conversion à droite. */}
       {showActionToolbar ? (
-        <Surface className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <Surface className={cn(detailActionBar, "p-3 sm:p-4")}>
           <div className="flex flex-wrap items-center gap-2">
             {canEdit ? (
               <ActionLink
@@ -746,8 +748,8 @@ export default async function CrmProspectDetailPage({
 
       {/* Bandeau identité — origine explicite + méta sans doublons */}
       <Surface className="overflow-hidden p-0">
-        <div className="grid gap-0 @lg:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-4 border-b border-msk-ink/6 p-5 sm:p-6 lg:border-b-0 lg:border-r">
+        <div className={gridDetailSplit}>
+          <div className="space-y-4 border-b border-msk-ink/6 p-5 sm:p-6 @3xl:border-b-0 @3xl:border-r">
             <div className="flex flex-wrap items-center gap-3">
               <OriginChip source={deal.source} />
               {deal.budgetXof != null ? (

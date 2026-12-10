@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { UserProfileEditForm } from "@/components/admin/user-profile-edit-form";
 import { USER_STATUS_LABEL, USER_STATUS_TONE } from "@/lib/users/status";
+import { gridHeroAmounts3 } from "@/lib/ui/layout-grids";
 
 export function UserProfileCard({
   userId,
@@ -91,7 +92,7 @@ export function UserProfileCard({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 sm:min-w-70">
+          <div className={gridHeroAmounts3}>
             <Stat label="Permissions" value={String(permissionCount)} />
             <Stat label="Groupes" value={String(groupCodes.length)} />
             <Stat label="Packs" value={String(packCodes.length)} />

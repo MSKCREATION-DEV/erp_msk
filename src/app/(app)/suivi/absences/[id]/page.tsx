@@ -24,6 +24,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
+import { gridHeroAmounts2, gridSplit2 } from "@/lib/ui/layout-grids";
 import { SvAbsenceDetailActions } from "@/components/suivi/absence-detail-actions";
 
 export const metadata: Metadata = { title: "Absence · Suivi" };
@@ -150,7 +151,7 @@ export default async function SuiviAbsenceDetailPage({
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:min-w-56">
+            <div className={gridHeroAmounts2}>
               <DetailHeroAmount label="Durée" value={duration} />
               <DetailHeroAmount
                 label="Justificatif"
@@ -171,7 +172,7 @@ export default async function SuiviAbsenceDetailPage({
         </div>
       </Surface>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className={gridSplit2}>
         <Surface className="p-4 sm:p-5">
           <h2 className="text-sm font-semibold">Détails</h2>
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">

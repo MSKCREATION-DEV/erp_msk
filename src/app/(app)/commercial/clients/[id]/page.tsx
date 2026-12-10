@@ -35,6 +35,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
+import { gridDetailSplit, gridHeroAmounts4 } from "@/lib/ui/layout-grids";
 import { DocPdfThumb } from "@/components/commercial/doc-pdf-thumb";
 import { ContractDocActions } from "@/components/commercial/contract-doc-actions";
 import { ClientDetailActions } from "@/components/commercial/client-detail-actions";
@@ -458,7 +459,7 @@ export default async function CommercialClientDetailPage({
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:min-w-80 sm:grid-cols-4">
+            <div className={gridHeroAmounts4}>
               <DetailHeroAmount
                 label="Facturé"
                 value={formatComMoney(fin.totalInvoiced)}
@@ -544,8 +545,8 @@ export default async function CommercialClientDetailPage({
 
       {/* Bandeau identité — même structure que fiche prospect */}
       <Surface className="overflow-hidden p-0">
-        <div className="grid gap-0 lg:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-4 border-b border-msk-ink/6 p-5 sm:p-6 lg:border-b-0 lg:border-r">
+        <div className={gridDetailSplit}>
+          <div className="space-y-4 border-b border-msk-ink/6 p-5 sm:p-6 @3xl:border-b-0 @3xl:border-r">
             <div className="flex flex-wrap items-center gap-3">
               <OriginChip source={originSource} />
             </div>

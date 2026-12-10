@@ -45,7 +45,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
+        "flex flex-col gap-4 @2xl:flex-row @2xl:items-start @2xl:justify-between",
         className,
       )}
     >
@@ -98,7 +98,7 @@ export function PageHeader({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:max-w-[min(100%,36rem)] sm:justify-end">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 @2xl:w-auto @2xl:shrink-0 @2xl:justify-end">
           {actions}
         </div>
       ) : null}

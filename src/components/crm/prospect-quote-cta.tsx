@@ -43,6 +43,7 @@ export function ProspectQuoteCta({
   canManageClients,
   canOpenStage,
   onOpenStage,
+  secondaryConvert = false,
 }: {
   opportunityId: string;
   stage: CrmPipelineStage;
@@ -52,6 +53,8 @@ export function ProspectQuoteCta({
   canManageClients: boolean;
   canOpenStage?: boolean;
   onOpenStage?: () => void;
+  /** Garde un seul CTA primaire bleu quand « Enregistrer une action » est présent. */
+  secondaryConvert?: boolean;
   /** Conservés pour compat appelants — préremplissage via page `/nouveau`. */
   clients?: ClientOpt[];
   offers?: OfferOpt[];
@@ -67,12 +70,13 @@ export function ProspectQuoteCta({
         canManageClients={canManageClients}
         canOpenStage={canOpenStage}
         onOpenStage={onOpenStage}
+        secondary={secondaryConvert}
       />
     );
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       {!existingQuoteId && canManageClients ? (
         <ProspectConvertCta
           opportunityId={opportunityId}
@@ -82,6 +86,7 @@ export function ProspectQuoteCta({
           canOpenStage={canOpenStage}
           onOpenStage={onOpenStage}
           variant="inline"
+          secondary={secondaryConvert}
         />
       ) : null}
       {canCreateQuote ? (
@@ -95,7 +100,7 @@ export function ProspectQuoteCta({
           onOpenStage={onOpenStage}
         />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -107,6 +112,7 @@ function ProspectConvertCta({
   canOpenStage,
   onOpenStage,
   variant = "standalone",
+  secondary = false,
 }: {
   opportunityId: string;
   stage: CrmPipelineStage;
@@ -115,6 +121,7 @@ function ProspectConvertCta({
   canOpenStage?: boolean;
   onOpenStage?: () => void;
   variant?: "standalone" | "inline";
+  secondary?: boolean;
 }) {
   const router = useRouter();
   const [blockedOpen, setBlockedOpen] = useState(false);
@@ -140,6 +147,7 @@ function ProspectConvertCta({
     <>
       <Button
         type="button"
+        variant={secondary ? "secondary" : "primary"}
         size="sm"
         onClick={() => {
           if (!canConvert) {

@@ -35,7 +35,7 @@ import {
   SvExpenseDonut,
   SvFlowAreaChart,
 } from "@/components/suivi/dashboard-charts";
-import { gridKpi2, gridKpi4 } from "@/lib/ui/layout-grids";
+import { gridKpi2, gridKpi4, gridSplit5 } from "@/lib/ui/layout-grids";
 
 export const metadata: Metadata = { title: "Tableau de bord · Suivi" };
 
@@ -277,14 +277,14 @@ export default async function SuiviDashboardPage({
               </Surface>
             </div>
 
-            <div className="grid gap-3 lg:grid-cols-5">
-              <div className="lg:col-span-3">
+            <div className={gridSplit5}>
+              <div className="@4xl:col-span-3">
                 <SvFlowAreaChart
                   data={data.series}
                   subtitle={`${data.movementCount} mouvement${data.movementCount === 1 ? "" : "s"} · ${scope.label}`}
                 />
               </div>
-              <div className="lg:col-span-2">
+              <div className="@4xl:col-span-2">
                 <SvExpenseDonut
                   data={data.categories}
                   hrefParams={{

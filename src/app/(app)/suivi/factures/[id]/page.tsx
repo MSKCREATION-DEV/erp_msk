@@ -18,6 +18,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
+import { gridHeroAmounts3, gridSplit2 } from "@/lib/ui/layout-grids";
 import { SvInvoiceDetailActions } from "@/components/suivi/invoice-detail-actions";
 
 export const metadata: Metadata = { title: "Facture · Suivi" };
@@ -129,7 +130,7 @@ export default async function SuiviFactureDetailPage({
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:min-w-72">
+            <div className={gridHeroAmounts3}>
               <DetailHeroAmount
                 label="TTC"
                 value={formatSvXof(invoice.totalTtc)}
@@ -158,7 +159,7 @@ export default async function SuiviFactureDetailPage({
         </div>
       </Surface>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className={gridSplit2}>
         <Surface className="overflow-hidden p-0">
           <div className="border-b border-msk-ink/6 px-4 py-3">
             <h2 className="text-sm font-semibold">Lignes</h2>

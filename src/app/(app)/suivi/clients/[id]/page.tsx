@@ -25,6 +25,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
+import { gridHeroAmounts3 } from "@/lib/ui/layout-grids";
 import { SvGedDocActions } from "@/components/suivi/ged-doc-actions";
 import { SvClientDetailActions } from "@/components/suivi/client-detail-actions";
 import { SvPaymentForm } from "@/components/suivi/payment-form";
@@ -190,7 +191,7 @@ export default async function SuiviClientDetailPage({
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:min-w-72">
+            <div className={gridHeroAmounts3}>
               <DetailHeroAmount
                 label="Facturé"
                 value={formatSvXof(bal.totale)}

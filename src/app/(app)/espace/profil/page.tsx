@@ -29,6 +29,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
+import { gridDetailSplit, gridHeroAmounts3 } from "@/lib/ui/layout-grids";
 import { ProfileEditor } from "@/components/espace/profile-editor";
 import { AvatarUpload } from "@/components/espace/avatar-upload";
 import { AvatarPhotoViewer } from "@/components/espace/avatar-photo-viewer";
@@ -285,7 +286,7 @@ export default async function EspaceProfilPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 sm:min-w-70">
+            <div className={gridHeroAmounts3}>
               <Stat
                 label="Contrat"
                 value={
@@ -310,8 +311,8 @@ export default async function EspaceProfilPage() {
 
       {/* Bandeau méta — canon fiche prospect */}
       <Surface className="overflow-hidden p-0">
-        <div className="grid gap-0 lg:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-4 border-b border-msk-ink/6 p-5 sm:p-6 lg:border-b-0 lg:border-r">
+        <div className={gridDetailSplit}>
+          <div className="space-y-4 border-b border-msk-ink/6 p-5 sm:p-6 @3xl:border-b-0 @3xl:border-r">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-msk-ink/35">
               Situation professionnelle
             </p>

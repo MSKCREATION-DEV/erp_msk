@@ -25,6 +25,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
 import { Surface } from "@/components/ui/surface";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { gridKpi4 } from "@/lib/ui/layout-grids";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Compte client" };
@@ -358,7 +359,7 @@ export default async function ComptabiliteClientCompteDetailPage({
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={gridKpi4}>
         <Surface className="p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-msk-ink/40">
             Facturé
@@ -408,7 +409,7 @@ export default async function ComptabiliteClientCompteDetailPage({
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-msk-ink/40">
             Balance âgée — créances ouvertes
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className={gridKpi4}>
             {(Object.keys(fin.aging.byBucket) as AgingBucket[]).map((bucket) => (
               <div
                 key={bucket}
