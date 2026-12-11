@@ -49,6 +49,7 @@ export type CrmOpportunityMinAggregateOutputType = {
   expectedCloseAt: Date | null
   lossReason: $Enums.CrmLossReason | null
   lossNote: string | null
+  closeNote: string | null
   ownerId: string | null
   createdById: string | null
   lastActivityAt: Date | null
@@ -56,6 +57,7 @@ export type CrmOpportunityMinAggregateOutputType = {
   followUpAt: Date | null
   wonAt: Date | null
   lostAt: Date | null
+  closedAt: Date | null
   interestedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -74,6 +76,7 @@ export type CrmOpportunityMaxAggregateOutputType = {
   expectedCloseAt: Date | null
   lossReason: $Enums.CrmLossReason | null
   lossNote: string | null
+  closeNote: string | null
   ownerId: string | null
   createdById: string | null
   lastActivityAt: Date | null
@@ -81,6 +84,7 @@ export type CrmOpportunityMaxAggregateOutputType = {
   followUpAt: Date | null
   wonAt: Date | null
   lostAt: Date | null
+  closedAt: Date | null
   interestedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -99,6 +103,7 @@ export type CrmOpportunityCountAggregateOutputType = {
   expectedCloseAt: number
   lossReason: number
   lossNote: number
+  closeNote: number
   ownerId: number
   createdById: number
   lastActivityAt: number
@@ -106,6 +111,7 @@ export type CrmOpportunityCountAggregateOutputType = {
   followUpAt: number
   wonAt: number
   lostAt: number
+  closedAt: number
   interestedAt: number
   createdAt: number
   updatedAt: number
@@ -136,6 +142,7 @@ export type CrmOpportunityMinAggregateInputType = {
   expectedCloseAt?: true
   lossReason?: true
   lossNote?: true
+  closeNote?: true
   ownerId?: true
   createdById?: true
   lastActivityAt?: true
@@ -143,6 +150,7 @@ export type CrmOpportunityMinAggregateInputType = {
   followUpAt?: true
   wonAt?: true
   lostAt?: true
+  closedAt?: true
   interestedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -161,6 +169,7 @@ export type CrmOpportunityMaxAggregateInputType = {
   expectedCloseAt?: true
   lossReason?: true
   lossNote?: true
+  closeNote?: true
   ownerId?: true
   createdById?: true
   lastActivityAt?: true
@@ -168,6 +177,7 @@ export type CrmOpportunityMaxAggregateInputType = {
   followUpAt?: true
   wonAt?: true
   lostAt?: true
+  closedAt?: true
   interestedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -186,6 +196,7 @@ export type CrmOpportunityCountAggregateInputType = {
   expectedCloseAt?: true
   lossReason?: true
   lossNote?: true
+  closeNote?: true
   ownerId?: true
   createdById?: true
   lastActivityAt?: true
@@ -193,6 +204,7 @@ export type CrmOpportunityCountAggregateInputType = {
   followUpAt?: true
   wonAt?: true
   lostAt?: true
+  closedAt?: true
   interestedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -298,6 +310,7 @@ export type CrmOpportunityGroupByOutputType = {
   expectedCloseAt: Date | null
   lossReason: $Enums.CrmLossReason | null
   lossNote: string | null
+  closeNote: string | null
   ownerId: string
   createdById: string
   lastActivityAt: Date | null
@@ -305,6 +318,7 @@ export type CrmOpportunityGroupByOutputType = {
   followUpAt: Date | null
   wonAt: Date | null
   lostAt: Date | null
+  closedAt: Date | null
   interestedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -346,6 +360,7 @@ export type CrmOpportunityWhereInput = {
   expectedCloseAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   lossReason?: Prisma.EnumCrmLossReasonNullableFilter<"CrmOpportunity"> | $Enums.CrmLossReason | null
   lossNote?: Prisma.StringNullableFilter<"CrmOpportunity"> | string | null
+  closeNote?: Prisma.StringNullableFilter<"CrmOpportunity"> | string | null
   ownerId?: Prisma.UuidFilter<"CrmOpportunity"> | string
   createdById?: Prisma.UuidFilter<"CrmOpportunity"> | string
   lastActivityAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
@@ -353,6 +368,7 @@ export type CrmOpportunityWhereInput = {
   followUpAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   wonAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   lostAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   interestedAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CrmOpportunity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CrmOpportunity"> | Date | string
@@ -382,6 +398,7 @@ export type CrmOpportunityOrderByWithRelationInput = {
   expectedCloseAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lossReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lossNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeNote?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -389,6 +406,7 @@ export type CrmOpportunityOrderByWithRelationInput = {
   followUpAt?: Prisma.SortOrderInput | Prisma.SortOrder
   wonAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lostAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   interestedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -421,6 +439,7 @@ export type CrmOpportunityWhereUniqueInput = Prisma.AtLeast<{
   expectedCloseAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   lossReason?: Prisma.EnumCrmLossReasonNullableFilter<"CrmOpportunity"> | $Enums.CrmLossReason | null
   lossNote?: Prisma.StringNullableFilter<"CrmOpportunity"> | string | null
+  closeNote?: Prisma.StringNullableFilter<"CrmOpportunity"> | string | null
   ownerId?: Prisma.UuidFilter<"CrmOpportunity"> | string
   createdById?: Prisma.UuidFilter<"CrmOpportunity"> | string
   lastActivityAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
@@ -428,6 +447,7 @@ export type CrmOpportunityWhereUniqueInput = Prisma.AtLeast<{
   followUpAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   wonAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   lostAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   interestedAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CrmOpportunity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CrmOpportunity"> | Date | string
@@ -457,6 +477,7 @@ export type CrmOpportunityOrderByWithAggregationInput = {
   expectedCloseAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lossReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lossNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeNote?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -464,6 +485,7 @@ export type CrmOpportunityOrderByWithAggregationInput = {
   followUpAt?: Prisma.SortOrderInput | Prisma.SortOrder
   wonAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lostAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   interestedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -490,6 +512,7 @@ export type CrmOpportunityScalarWhereWithAggregatesInput = {
   expectedCloseAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmOpportunity"> | Date | string | null
   lossReason?: Prisma.EnumCrmLossReasonNullableWithAggregatesFilter<"CrmOpportunity"> | $Enums.CrmLossReason | null
   lossNote?: Prisma.StringNullableWithAggregatesFilter<"CrmOpportunity"> | string | null
+  closeNote?: Prisma.StringNullableWithAggregatesFilter<"CrmOpportunity"> | string | null
   ownerId?: Prisma.UuidWithAggregatesFilter<"CrmOpportunity"> | string
   createdById?: Prisma.UuidWithAggregatesFilter<"CrmOpportunity"> | string
   lastActivityAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmOpportunity"> | Date | string | null
@@ -497,6 +520,7 @@ export type CrmOpportunityScalarWhereWithAggregatesInput = {
   followUpAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmOpportunity"> | Date | string | null
   wonAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmOpportunity"> | Date | string | null
   lostAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmOpportunity"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmOpportunity"> | Date | string | null
   interestedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmOpportunity"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CrmOpportunity"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CrmOpportunity"> | Date | string
@@ -513,11 +537,13 @@ export type CrmOpportunityCreateInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -547,6 +573,7 @@ export type CrmOpportunityUncheckedCreateInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -554,6 +581,7 @@ export type CrmOpportunityUncheckedCreateInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -577,11 +605,13 @@ export type CrmOpportunityUpdateInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -611,6 +641,7 @@ export type CrmOpportunityUncheckedUpdateInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -618,6 +649,7 @@ export type CrmOpportunityUncheckedUpdateInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -643,6 +675,7 @@ export type CrmOpportunityCreateManyInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -650,6 +683,7 @@ export type CrmOpportunityCreateManyInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -666,11 +700,13 @@ export type CrmOpportunityUpdateManyMutationInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -689,6 +725,7 @@ export type CrmOpportunityUncheckedUpdateManyInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -696,6 +733,7 @@ export type CrmOpportunityUncheckedUpdateManyInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -724,6 +762,7 @@ export type CrmOpportunityCountOrderByAggregateInput = {
   expectedCloseAt?: Prisma.SortOrder
   lossReason?: Prisma.SortOrder
   lossNote?: Prisma.SortOrder
+  closeNote?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
@@ -731,6 +770,7 @@ export type CrmOpportunityCountOrderByAggregateInput = {
   followUpAt?: Prisma.SortOrder
   wonAt?: Prisma.SortOrder
   lostAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
   interestedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -754,6 +794,7 @@ export type CrmOpportunityMaxOrderByAggregateInput = {
   expectedCloseAt?: Prisma.SortOrder
   lossReason?: Prisma.SortOrder
   lossNote?: Prisma.SortOrder
+  closeNote?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
@@ -761,6 +802,7 @@ export type CrmOpportunityMaxOrderByAggregateInput = {
   followUpAt?: Prisma.SortOrder
   wonAt?: Prisma.SortOrder
   lostAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
   interestedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -779,6 +821,7 @@ export type CrmOpportunityMinOrderByAggregateInput = {
   expectedCloseAt?: Prisma.SortOrder
   lossReason?: Prisma.SortOrder
   lossNote?: Prisma.SortOrder
+  closeNote?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
@@ -786,6 +829,7 @@ export type CrmOpportunityMinOrderByAggregateInput = {
   followUpAt?: Prisma.SortOrder
   wonAt?: Prisma.SortOrder
   lostAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
   interestedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1048,10 +1092,12 @@ export type CrmOpportunityCreateNestedOneWithoutAppointmentsInput = {
   connect?: Prisma.CrmOpportunityWhereUniqueInput
 }
 
-export type CrmOpportunityUpdateOneRequiredWithoutAppointmentsNestedInput = {
+export type CrmOpportunityUpdateOneWithoutAppointmentsNestedInput = {
   create?: Prisma.XOR<Prisma.CrmOpportunityCreateWithoutAppointmentsInput, Prisma.CrmOpportunityUncheckedCreateWithoutAppointmentsInput>
   connectOrCreate?: Prisma.CrmOpportunityCreateOrConnectWithoutAppointmentsInput
   upsert?: Prisma.CrmOpportunityUpsertWithoutAppointmentsInput
+  disconnect?: Prisma.CrmOpportunityWhereInput | boolean
+  delete?: Prisma.CrmOpportunityWhereInput | boolean
   connect?: Prisma.CrmOpportunityWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CrmOpportunityUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.CrmOpportunityUpdateWithoutAppointmentsInput>, Prisma.CrmOpportunityUncheckedUpdateWithoutAppointmentsInput>
 }
@@ -1099,11 +1145,13 @@ export type CrmOpportunityCreateWithoutOwnerInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1132,12 +1180,14 @@ export type CrmOpportunityUncheckedCreateWithoutOwnerInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   createdById: string
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1171,11 +1221,13 @@ export type CrmOpportunityCreateWithoutCreatedByInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1204,12 +1256,14 @@ export type CrmOpportunityUncheckedCreateWithoutCreatedByInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1264,6 +1318,7 @@ export type CrmOpportunityScalarWhereInput = {
   expectedCloseAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   lossReason?: Prisma.EnumCrmLossReasonNullableFilter<"CrmOpportunity"> | $Enums.CrmLossReason | null
   lossNote?: Prisma.StringNullableFilter<"CrmOpportunity"> | string | null
+  closeNote?: Prisma.StringNullableFilter<"CrmOpportunity"> | string | null
   ownerId?: Prisma.UuidFilter<"CrmOpportunity"> | string
   createdById?: Prisma.UuidFilter<"CrmOpportunity"> | string
   lastActivityAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
@@ -1271,6 +1326,7 @@ export type CrmOpportunityScalarWhereInput = {
   followUpAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   wonAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   lostAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   interestedAt?: Prisma.DateTimeNullableFilter<"CrmOpportunity"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CrmOpportunity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CrmOpportunity"> | Date | string
@@ -1303,11 +1359,13 @@ export type CrmOpportunityCreateWithoutCatalogOfferInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1335,6 +1393,7 @@ export type CrmOpportunityUncheckedCreateWithoutCatalogOfferInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -1342,6 +1401,7 @@ export type CrmOpportunityUncheckedCreateWithoutCatalogOfferInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1391,11 +1451,13 @@ export type CrmOpportunityCreateWithoutOrganizationInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1423,6 +1485,7 @@ export type CrmOpportunityUncheckedCreateWithoutOrganizationInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -1430,6 +1493,7 @@ export type CrmOpportunityUncheckedCreateWithoutOrganizationInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1479,11 +1543,13 @@ export type CrmOpportunityCreateWithoutAssignmentRequestsInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1512,6 +1578,7 @@ export type CrmOpportunityUncheckedCreateWithoutAssignmentRequestsInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -1519,6 +1586,7 @@ export type CrmOpportunityUncheckedCreateWithoutAssignmentRequestsInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1557,11 +1625,13 @@ export type CrmOpportunityUpdateWithoutAssignmentRequestsInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1590,6 +1660,7 @@ export type CrmOpportunityUncheckedUpdateWithoutAssignmentRequestsInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1597,6 +1668,7 @@ export type CrmOpportunityUncheckedUpdateWithoutAssignmentRequestsInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1619,11 +1691,13 @@ export type CrmOpportunityCreateWithoutOpportunityOffersInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1652,6 +1726,7 @@ export type CrmOpportunityUncheckedCreateWithoutOpportunityOffersInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -1659,6 +1734,7 @@ export type CrmOpportunityUncheckedCreateWithoutOpportunityOffersInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1697,11 +1773,13 @@ export type CrmOpportunityUpdateWithoutOpportunityOffersInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1730,6 +1808,7 @@ export type CrmOpportunityUncheckedUpdateWithoutOpportunityOffersInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1737,6 +1816,7 @@ export type CrmOpportunityUncheckedUpdateWithoutOpportunityOffersInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1759,11 +1839,13 @@ export type CrmOpportunityCreateWithoutActivitiesInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1792,6 +1874,7 @@ export type CrmOpportunityUncheckedCreateWithoutActivitiesInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -1799,6 +1882,7 @@ export type CrmOpportunityUncheckedCreateWithoutActivitiesInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1837,11 +1921,13 @@ export type CrmOpportunityUpdateWithoutActivitiesInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1870,6 +1956,7 @@ export type CrmOpportunityUncheckedUpdateWithoutActivitiesInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1877,6 +1964,7 @@ export type CrmOpportunityUncheckedUpdateWithoutActivitiesInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1899,11 +1987,13 @@ export type CrmOpportunityCreateWithoutTasksInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1932,6 +2022,7 @@ export type CrmOpportunityUncheckedCreateWithoutTasksInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -1939,6 +2030,7 @@ export type CrmOpportunityUncheckedCreateWithoutTasksInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1977,11 +2069,13 @@ export type CrmOpportunityUpdateWithoutTasksInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2010,6 +2104,7 @@ export type CrmOpportunityUncheckedUpdateWithoutTasksInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2017,6 +2112,7 @@ export type CrmOpportunityUncheckedUpdateWithoutTasksInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2039,11 +2135,13 @@ export type CrmOpportunityCreateWithoutAppointmentsInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2072,6 +2170,7 @@ export type CrmOpportunityUncheckedCreateWithoutAppointmentsInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -2079,6 +2178,7 @@ export type CrmOpportunityUncheckedCreateWithoutAppointmentsInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2117,11 +2217,13 @@ export type CrmOpportunityUpdateWithoutAppointmentsInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2150,6 +2252,7 @@ export type CrmOpportunityUncheckedUpdateWithoutAppointmentsInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2157,6 +2260,7 @@ export type CrmOpportunityUncheckedUpdateWithoutAppointmentsInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2179,11 +2283,13 @@ export type CrmOpportunityCreateWithoutComClientsInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2212,6 +2318,7 @@ export type CrmOpportunityUncheckedCreateWithoutComClientsInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -2219,6 +2326,7 @@ export type CrmOpportunityUncheckedCreateWithoutComClientsInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2257,11 +2365,13 @@ export type CrmOpportunityUpdateWithoutComClientsInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2290,6 +2400,7 @@ export type CrmOpportunityUncheckedUpdateWithoutComClientsInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2297,6 +2408,7 @@ export type CrmOpportunityUncheckedUpdateWithoutComClientsInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2319,11 +2431,13 @@ export type CrmOpportunityCreateWithoutComQuotesInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2352,6 +2466,7 @@ export type CrmOpportunityUncheckedCreateWithoutComQuotesInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -2359,6 +2474,7 @@ export type CrmOpportunityUncheckedCreateWithoutComQuotesInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2397,11 +2513,13 @@ export type CrmOpportunityUpdateWithoutComQuotesInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2430,6 +2548,7 @@ export type CrmOpportunityUncheckedUpdateWithoutComQuotesInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2437,6 +2556,7 @@ export type CrmOpportunityUncheckedUpdateWithoutComQuotesInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2461,12 +2581,14 @@ export type CrmOpportunityCreateManyOwnerInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   createdById: string
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2485,12 +2607,14 @@ export type CrmOpportunityCreateManyCreatedByInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   lastActivityAt?: Date | string | null
   nextAction?: string | null
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2507,11 +2631,13 @@ export type CrmOpportunityUpdateWithoutOwnerInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2540,12 +2666,14 @@ export type CrmOpportunityUncheckedUpdateWithoutOwnerInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2571,12 +2699,14 @@ export type CrmOpportunityUncheckedUpdateManyWithoutOwnerInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2593,11 +2723,13 @@ export type CrmOpportunityUpdateWithoutCreatedByInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2626,12 +2758,14 @@ export type CrmOpportunityUncheckedUpdateWithoutCreatedByInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2657,12 +2791,14 @@ export type CrmOpportunityUncheckedUpdateManyWithoutCreatedByInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2680,6 +2816,7 @@ export type CrmOpportunityCreateManyCatalogOfferInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -2687,6 +2824,7 @@ export type CrmOpportunityCreateManyCatalogOfferInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2703,11 +2841,13 @@ export type CrmOpportunityUpdateWithoutCatalogOfferInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2735,6 +2875,7 @@ export type CrmOpportunityUncheckedUpdateWithoutCatalogOfferInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2742,6 +2883,7 @@ export type CrmOpportunityUncheckedUpdateWithoutCatalogOfferInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2766,6 +2908,7 @@ export type CrmOpportunityUncheckedUpdateManyWithoutCatalogOfferInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2773,6 +2916,7 @@ export type CrmOpportunityUncheckedUpdateManyWithoutCatalogOfferInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2790,6 +2934,7 @@ export type CrmOpportunityCreateManyOrganizationInput = {
   expectedCloseAt?: Date | string | null
   lossReason?: $Enums.CrmLossReason | null
   lossNote?: string | null
+  closeNote?: string | null
   ownerId: string
   createdById: string
   lastActivityAt?: Date | string | null
@@ -2797,6 +2942,7 @@ export type CrmOpportunityCreateManyOrganizationInput = {
   followUpAt?: Date | string | null
   wonAt?: Date | string | null
   lostAt?: Date | string | null
+  closedAt?: Date | string | null
   interestedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2813,11 +2959,13 @@ export type CrmOpportunityUpdateWithoutOrganizationInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2845,6 +2993,7 @@ export type CrmOpportunityUncheckedUpdateWithoutOrganizationInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2852,6 +3001,7 @@ export type CrmOpportunityUncheckedUpdateWithoutOrganizationInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2876,6 +3026,7 @@ export type CrmOpportunityUncheckedUpdateManyWithoutOrganizationInput = {
   expectedCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lossReason?: Prisma.NullableEnumCrmLossReasonFieldUpdateOperationsInput | $Enums.CrmLossReason | null
   lossNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2883,6 +3034,7 @@ export type CrmOpportunityUncheckedUpdateManyWithoutOrganizationInput = {
   followUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wonAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lostAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   interestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2986,6 +3138,7 @@ export type CrmOpportunitySelect<ExtArgs extends runtime.Types.Extensions.Intern
   expectedCloseAt?: boolean
   lossReason?: boolean
   lossNote?: boolean
+  closeNote?: boolean
   ownerId?: boolean
   createdById?: boolean
   lastActivityAt?: boolean
@@ -2993,6 +3146,7 @@ export type CrmOpportunitySelect<ExtArgs extends runtime.Types.Extensions.Intern
   followUpAt?: boolean
   wonAt?: boolean
   lostAt?: boolean
+  closedAt?: boolean
   interestedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3023,6 +3177,7 @@ export type CrmOpportunitySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   expectedCloseAt?: boolean
   lossReason?: boolean
   lossNote?: boolean
+  closeNote?: boolean
   ownerId?: boolean
   createdById?: boolean
   lastActivityAt?: boolean
@@ -3030,6 +3185,7 @@ export type CrmOpportunitySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   followUpAt?: boolean
   wonAt?: boolean
   lostAt?: boolean
+  closedAt?: boolean
   interestedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3052,6 +3208,7 @@ export type CrmOpportunitySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   expectedCloseAt?: boolean
   lossReason?: boolean
   lossNote?: boolean
+  closeNote?: boolean
   ownerId?: boolean
   createdById?: boolean
   lastActivityAt?: boolean
@@ -3059,6 +3216,7 @@ export type CrmOpportunitySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   followUpAt?: boolean
   wonAt?: boolean
   lostAt?: boolean
+  closedAt?: boolean
   interestedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3081,6 +3239,7 @@ export type CrmOpportunitySelectScalar = {
   expectedCloseAt?: boolean
   lossReason?: boolean
   lossNote?: boolean
+  closeNote?: boolean
   ownerId?: boolean
   createdById?: boolean
   lastActivityAt?: boolean
@@ -3088,12 +3247,13 @@ export type CrmOpportunitySelectScalar = {
   followUpAt?: boolean
   wonAt?: boolean
   lostAt?: boolean
+  closedAt?: boolean
   interestedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CrmOpportunityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "title" | "stage" | "source" | "offerLabel" | "catalogOfferId" | "budgetXof" | "probability" | "expectedCloseAt" | "lossReason" | "lossNote" | "ownerId" | "createdById" | "lastActivityAt" | "nextAction" | "followUpAt" | "wonAt" | "lostAt" | "interestedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["crmOpportunity"]>
+export type CrmOpportunityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "title" | "stage" | "source" | "offerLabel" | "catalogOfferId" | "budgetXof" | "probability" | "expectedCloseAt" | "lossReason" | "lossNote" | "closeNote" | "ownerId" | "createdById" | "lastActivityAt" | "nextAction" | "followUpAt" | "wonAt" | "lostAt" | "closedAt" | "interestedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["crmOpportunity"]>
 export type CrmOpportunityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.CrmOrganizationDefaultArgs<ExtArgs>
   catalogOffer?: boolean | Prisma.CrmOpportunity$catalogOfferArgs<ExtArgs>
@@ -3149,6 +3309,7 @@ export type $CrmOpportunityPayload<ExtArgs extends runtime.Types.Extensions.Inte
     expectedCloseAt: Date | null
     lossReason: $Enums.CrmLossReason | null
     lossNote: string | null
+    closeNote: string | null
     ownerId: string
     createdById: string
     lastActivityAt: Date | null
@@ -3156,6 +3317,7 @@ export type $CrmOpportunityPayload<ExtArgs extends runtime.Types.Extensions.Inte
     followUpAt: Date | null
     wonAt: Date | null
     lostAt: Date | null
+    closedAt: Date | null
     /**
      * Entrée en statut Intéressé — SLA devis 24h (GUIDE).
      */
@@ -3608,6 +3770,7 @@ export interface CrmOpportunityFieldRefs {
   readonly expectedCloseAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
   readonly lossReason: Prisma.FieldRef<"CrmOpportunity", 'CrmLossReason'>
   readonly lossNote: Prisma.FieldRef<"CrmOpportunity", 'String'>
+  readonly closeNote: Prisma.FieldRef<"CrmOpportunity", 'String'>
   readonly ownerId: Prisma.FieldRef<"CrmOpportunity", 'String'>
   readonly createdById: Prisma.FieldRef<"CrmOpportunity", 'String'>
   readonly lastActivityAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
@@ -3615,6 +3778,7 @@ export interface CrmOpportunityFieldRefs {
   readonly followUpAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
   readonly wonAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
   readonly lostAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
+  readonly closedAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
   readonly interestedAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CrmOpportunity", 'DateTime'>

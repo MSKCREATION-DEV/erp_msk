@@ -2,7 +2,8 @@
 
 import { failAction, reportActionSuccess } from "@/lib/toast/report";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { FileText, Upload, X } from "lucide-react";
 import type { CrmActivityType, CrmLossReason, CrmPipelineStage } from "@/generated/prisma/client";
 import { updateOpportunityStageAction } from "@/actions/crm";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { FieldError, FieldHint, FieldLabel } from "@/components/ui/field-label";
 import { OptionPickerSingle } from "@/components/ui/option-picker-modal";
 import { usePendingAction } from "@/hooks/use-pending-action";
+import { formatSize } from "@/lib/ged/format";
+import { cn } from "@/lib/utils";
 import {
+  CLOSE_NOTE_MIN_LEN,
   CONTACT_COMMENT_MIN_LEN,
   CONTACT_STAGE_CHANNELS,
   LOSS_NOTE_MIN_LEN,
@@ -51,15 +55,20 @@ export function StageForm({
   );
   const [lossReason, setLossReason] = useState<CrmLossReason | null>("BUDGET");
   const [lossNote, setLossNote] = useState("");
+  const [closeNote, setCloseNote] = useState("");
   const [confirmLinked, setConfirmLinked] = useState(false);
   const [contactChannel, setContactChannel] = useState<CrmActivityType | null>(
     null,
   );
   const [contactComment, setContactComment] = useState("");
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
 
   const enteringContacte =
     current === "CONTACTE" && normalizeUiStage(stage) !== "CONTACTE";
+  const supportsDocUpload =
+    current === "QUALIFICATION" || current === "DEVIS_ENVOYE";
 
   const linkedLines = linked ? linkedEntitiesLabels(linked) : [];
   const hasLinked = linkedLines.length > 0;
@@ -107,6 +116,21 @@ export function StageForm({
       }
     }
 
+    if (current === "CLOTURE") {
+      if (closeNote.trim().length < CLOSE_NOTE_MIN_LEN) {
+        setError(
+          `Note explicative obligatoire (min. ${CLOSE_NOTE_MIN_LEN} caractères) pour clôturer le prospect.`,
+        );
+        return;
+      }
+      if (hasLinked && !confirmLinked) {
+        setError(
+          "Cochez la confirmation après avoir lu les éléments liés au prospect.",
+        );
+        return;
+      }
+    }
+
     const fd = new FormData(e.currentTarget);
     fd.set("stage", current);
     if (current === "PERDU" && lossReason) fd.set("lossReason", lossReason);
@@ -114,9 +138,16 @@ export function StageForm({
       fd.set("lossNote", lossNote.trim());
       if (hasLinked && confirmLinked) fd.set("confirmLinked", "1");
     }
+    if (current === "CLOTURE") {
+      fd.set("closeNote", closeNote.trim());
+      if (hasLinked && confirmLinked) fd.set("confirmLinked", "1");
+    }
     if (enteringContacte && contactChannel) {
       fd.set("contactChannel", contactChannel);
       fd.set("contactComment", contactComment.trim());
+    }
+    if (supportsDocUpload && attachedFile) {
+      fd.set("file", attachedFile);
     }
     void run(async () => {
       const res = await updateOpportunityStageAction(fd);
@@ -152,6 +183,8 @@ export function StageForm({
           setCurrent(v as CrmPipelineStage);
           setError(null);
           setConfirmLinked(false);
+          setAttachedFile(null);
+          if (fileInputRef.current) fileInputRef.current.value = "";
         }}
         disabled={pending}
         placeholder="Choisir le statut"
@@ -178,6 +211,7 @@ export function StageForm({
       {!hasFollowUp &&
       current !== "GAGNE" &&
       current !== "PERDU" &&
+      current !== "CLOTURE" &&
       current !== "NOUVEAU" ? (
         <p className="rounded-xl border border-msk-coral/20 bg-msk-coral/5 px-3 py-2 text-xs text-msk-coral">
           Indiquez d’abord une date de relance (via une action) avant de changer
@@ -302,18 +336,145 @@ export function StageForm({
           </div>
         </div>
       ) : null}
+
+      {current === "CLOTURE" ? (
+        <div className="space-y-3 rounded-xl border border-msk-ink/8 bg-msk-chalk/40 p-3.5">
+          {hasLinked ? (
+            <div className="rounded-lg border border-msk-coral/25 bg-msk-coral/5 px-3 py-2.5">
+              <p className="text-xs font-semibold text-msk-coral">
+                Éléments encore liés à ce prospect
+              </p>
+              <ul className="mt-1.5 list-inside list-disc text-xs text-msk-ink/70">
+                {linkedLines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-msk-ink/80">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 rounded border-msk-ink/20 text-msk-blue focus:ring-msk-blue/40"
+                  checked={confirmLinked}
+                  disabled={pending}
+                  onChange={(e) => setConfirmLinked(e.target.checked)}
+                />
+                <span>
+                  J’ai pris connaissance de ces éléments et je confirme la
+                  clôture (les relances ouvertes seront annulées).
+                </span>
+              </label>
+            </div>
+          ) : null}
+
+          <div>
+            <FieldLabel htmlFor="closeNote" required>
+              Note explicative de clôture
+            </FieldLabel>
+            <Textarea
+              id="closeNote"
+              name="closeNote"
+              value={closeNote}
+              onChange={(e) => setCloseNote(e.target.value)}
+              disabled={pending}
+              rows={4}
+              placeholder="Ex. Doublon d’une autre fiche, entreprise fermée, besoin hors périmètre MSK…"
+              className="min-h-24"
+            />
+            <FieldHint>
+              Min. {CLOSE_NOTE_MIN_LEN} caractères — visible sur la fiche et
+              dans le journal.
+            </FieldHint>
+          </div>
+        </div>
+      ) : null}
+      {/* Upload optionnel Offre (QUALIFICATION) / Devis (DEVIS_ENVOYE) — toujours monté (règle react-removechild-dom) */}
+      <input
+        ref={fileInputRef}
+        key="stage-doc-file"
+        id="stage-doc-file-input"
+        type="file"
+        accept=".pdf,.doc,.docx,.xlsx,.png,.jpg,.jpeg,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*"
+        className="sr-only"
+        onChange={(e) => {
+          if (pending) return;
+          setAttachedFile(e.target.files?.[0] ?? null);
+          setError(null);
+        }}
+      />
+      <div
+        className={cn(
+          "space-y-2 rounded-xl border border-msk-blue/15 bg-msk-blue/4 p-3.5",
+          !supportsDocUpload && "hidden",
+        )}
+        aria-hidden={!supportsDocUpload}
+      >
+        <p className="text-xs font-medium text-msk-ink/75">
+          {current === "QUALIFICATION"
+            ? "Joindre l’offre (optionnel — classée en GED)"
+            : "Joindre le devis (optionnel — classé en GED)"}
+        </p>
+        <div className={cn(attachedFile && "hidden")} aria-hidden={Boolean(attachedFile)}>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => fileInputRef.current?.click()}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-msk-ink/20 bg-white/80 px-3 py-2.5 text-xs font-medium text-msk-ink transition hover:border-msk-blue/50 hover:text-msk-blue"
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {current === "QUALIFICATION"
+              ? "Choisir le fichier d’offre (PDF, Word, image…)"
+              : "Choisir le fichier de devis (PDF, Word, image…)"}
+          </button>
+        </div>
+        <div
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-lg border border-msk-blue/20 bg-white px-3 py-2",
+            !attachedFile && "hidden",
+          )}
+          aria-hidden={!attachedFile}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <FileText className="size-4 shrink-0 text-msk-blue" aria-hidden />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-msk-ink">
+                {attachedFile?.name ?? ""}
+              </p>
+              <p className="text-[11px] text-msk-ink/45">
+                {attachedFile ? formatSize(attachedFile.size) : ""}
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={pending}
+            onClick={() => {
+              setAttachedFile(null);
+              if (fileInputRef.current) fileInputRef.current.value = "";
+            }}
+            aria-label="Retirer le fichier"
+          >
+            <X className="size-3.5" aria-hidden />
+          </Button>
+        </div>
+      </div>
+
       <FieldError>{error}</FieldError>
       <div className="flex justify-end gap-2 pt-1">
         <Button
           type="submit"
-          variant={current === "PERDU" ? "danger" : "primary"}
+          variant={
+            current === "PERDU" || current === "CLOTURE" ? "danger" : "primary"
+          }
           disabled={pending}
         >
           {pending
             ? "Mise à jour…"
             : current === "PERDU"
               ? "Confirmer le passage en Perdu"
-              : "Enregistrer le statut"}
+              : current === "CLOTURE"
+                ? "Confirmer la clôture"
+                : "Enregistrer le statut"}
         </Button>
       </div>
     </form>

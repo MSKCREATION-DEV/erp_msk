@@ -7,8 +7,14 @@ import { Plus } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/rbac/resolve";
 import { prisma } from "@/lib/prisma";
+import { runSeries } from "@/lib/db/serial";
 import { crmVisibility } from "@/lib/crm/scope";
 import { commercialTeamUserIds } from "@/lib/crm/team";
+import {
+  APPOINTMENT_STATUS_LABELS,
+  appointmentStatusTone,
+  meetingTypeLabel,
+} from "@/lib/crm/appointment-meta";
 import { firstParam } from "@/lib/list/search-params";
 import {
   clampPage,
@@ -27,7 +33,7 @@ import { AppointmentActions } from "@/components/crm/appointment-actions";
 
 export const metadata: Metadata = { title: "RDV" };
 
-type Vue = "aujourdhui" | "avenir" | "clos";
+type Vue = "retard" | "aujourdhui" | "avenir" | "clos";
 
 function startOfDay(d: Date) {
   const x = new Date(d);
@@ -42,8 +48,26 @@ function endOfDay(d: Date) {
 }
 
 function parseVue(raw: string | undefined): Vue {
-  if (raw === "avenir" || raw === "clos") return raw;
+  if (raw === "retard" || raw === "avenir" || raw === "clos") return raw;
   return "aujourdhui";
+}
+
+function formatTimeRange(startsAt: Date, endsAt: Date | null): string {
+  const datePart = startsAt.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const startTime = startsAt.toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  if (!endsAt) return `${datePart} · ${startTime}`;
+  const endTime = endsAt.toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${datePart} · ${startTime}–${endTime}`;
 }
 
 export default async function CrmRdvPage({
@@ -82,34 +106,77 @@ export default async function CrmRdvPage({
               organization: { name: { contains: q, mode: "insensitive" } },
             },
           },
+          { client: { name: { contains: q, mode: "insensitive" } } },
           { assignee: { firstName: { contains: q, mode: "insensitive" } } },
           { assignee: { lastName: { contains: q, mode: "insensitive" } } },
         ],
       }
     : undefined;
 
-  const vueWhere: Prisma.CrmAppointmentWhereInput =
-    vue === "aujourdhui"
-      ? {
-          status: CrmAppointmentStatus.SCHEDULED,
-          startsAt: { gte: todayStart, lte: todayEnd },
-        }
-      : vue === "avenir"
-        ? {
-            status: CrmAppointmentStatus.SCHEDULED,
-            startsAt: { gt: todayEnd },
-          }
-        : { status: { not: CrmAppointmentStatus.SCHEDULED } };
+  const baseAnd: Prisma.CrmAppointmentWhereInput[] = [
+    assigneeWhere,
+    ...(searchWhere ? [searchWhere] : []),
+  ];
 
-  const where: Prisma.CrmAppointmentWhereInput = {
-    AND: [assigneeWhere, vueWhere, ...(searchWhere ? [searchWhere] : [])],
+  const retardWhere: Prisma.CrmAppointmentWhereInput = {
+    status: CrmAppointmentStatus.SCHEDULED,
+    startsAt: { lt: todayStart },
+  };
+  const aujourdhuiWhere: Prisma.CrmAppointmentWhereInput = {
+    status: CrmAppointmentStatus.SCHEDULED,
+    startsAt: { gte: todayStart, lte: todayEnd },
+  };
+  const avenirWhere: Prisma.CrmAppointmentWhereInput = {
+    status: CrmAppointmentStatus.SCHEDULED,
+    startsAt: { gt: todayEnd },
+  };
+  const closWhere: Prisma.CrmAppointmentWhereInput = {
+    status: { not: CrmAppointmentStatus.SCHEDULED },
   };
 
+  const [countRetard, countAujourdhui, countAvenir, countClos] = await runSeries(
+    [
+      () =>
+        prisma.crmAppointment.count({
+          where: { AND: [...baseAnd, retardWhere] },
+        }),
+      () =>
+        prisma.crmAppointment.count({
+          where: { AND: [...baseAnd, aujourdhuiWhere] },
+        }),
+      () =>
+        prisma.crmAppointment.count({
+          where: { AND: [...baseAnd, avenirWhere] },
+        }),
+      () =>
+        prisma.crmAppointment.count({
+          where: { AND: [...baseAnd, closWhere] },
+        }),
+    ],
+  );
+
+  const vueWhere =
+    vue === "retard"
+      ? retardWhere
+      : vue === "aujourdhui"
+        ? aujourdhuiWhere
+        : vue === "avenir"
+          ? avenirWhere
+          : closWhere;
+
+  const total =
+    vue === "retard"
+      ? countRetard
+      : vue === "aujourdhui"
+        ? countAujourdhui
+        : vue === "avenir"
+          ? countAvenir
+          : countClos;
+
   const pageSize = DEFAULT_PAGE_SIZE;
-  const total = await prisma.crmAppointment.count({ where });
   const page = clampPage(parsePage(firstParam(raw.page)), total, pageSize);
   const rows = await prisma.crmAppointment.findMany({
-    where,
+    where: { AND: [...baseAnd, vueWhere] },
     include: {
       opportunity: {
         select: {
@@ -117,10 +184,11 @@ export default async function CrmRdvPage({
           organization: { select: { name: true } },
         },
       },
+      client: { select: { id: true, name: true } },
       assignee: { select: { firstName: true, lastName: true } },
     },
     orderBy:
-      vue === "clos"
+      vue === "clos" || vue === "retard"
         ? { startsAt: "desc" }
         : { startsAt: "asc" },
     skip: pageSkip(page, pageSize),
@@ -132,11 +200,18 @@ export default async function CrmRdvPage({
     vue: vue === "aujourdhui" ? undefined : vue,
   };
 
-  const vueLinks: { id: Vue; label: string }[] = [
-    { id: "aujourdhui", label: "Aujourd’hui" },
-    { id: "avenir", label: "À venir" },
-    { id: "clos", label: "Clos" },
-  ];
+  const vueLinks: { id: Vue; label: string; count: number; alert?: boolean }[] =
+    [
+      {
+        id: "retard",
+        label: "En retard",
+        count: countRetard,
+        alert: countRetard > 0,
+      },
+      { id: "aujourdhui", label: "Aujourd’hui", count: countAujourdhui },
+      { id: "avenir", label: "À venir", count: countAvenir },
+      { id: "clos", label: "Clos", count: countClos },
+    ];
 
   return (
     <PageShell>
@@ -171,7 +246,7 @@ export default async function CrmRdvPage({
           }
         >
           <ListSearchForm
-            placeholder="Titre, prospect, lieu…"
+            placeholder="Titre, prospect, client, lieu…"
             className="sm:max-w-md"
           />
         </Suspense>
@@ -191,11 +266,24 @@ export default async function CrmRdvPage({
               href={qs ? `/crm/rdv?${qs}` : "/crm/rdv"}
               className={
                 active
-                  ? "rounded-lg bg-msk-blue px-3 py-1.5 text-white"
-                  : "rounded-lg border border-msk-ink/15 bg-white px-3 py-1.5 text-msk-ink/60"
+                  ? "inline-flex items-center gap-1.5 rounded-lg bg-msk-blue px-3 py-1.5 font-medium text-white"
+                  : v.alert
+                    ? "inline-flex items-center gap-1.5 rounded-lg border border-msk-coral/35 bg-msk-coral/6 px-3 py-1.5 font-medium text-msk-coral hover:bg-msk-coral/10"
+                    : "inline-flex items-center gap-1.5 rounded-lg border border-msk-ink/15 bg-white px-3 py-1.5 text-msk-ink/60 hover:bg-msk-chalk/60"
               }
             >
-              {v.label}
+              <span>{v.label}</span>
+              <span
+                className={
+                  active
+                    ? "rounded-full bg-white/20 px-1.5 py-0.5 text-xs tabular-nums"
+                    : v.alert
+                      ? "rounded-full bg-msk-coral/15 px-1.5 py-0.5 text-xs tabular-nums text-msk-coral"
+                      : "rounded-full bg-msk-ink/6 px-1.5 py-0.5 text-xs tabular-nums text-msk-ink/60"
+                }
+              >
+                {v.count}
+              </span>
             </Link>
           );
         })}
@@ -206,68 +294,114 @@ export default async function CrmRdvPage({
           <p className="px-4 py-8 text-center text-sm text-msk-ink/45">
             {q
               ? `Aucun RDV pour « ${q} ».`
-              : vue === "aujourdhui"
-                ? "Aucun RDV aujourd’hui."
-                : vue === "avenir"
-                  ? "Aucun RDV planifié."
-                  : "Pas encore d’historique RDV."}
+              : vue === "retard"
+                ? "Aucun RDV en retard."
+                : vue === "aujourdhui"
+                  ? "Aucun RDV aujourd’hui."
+                  : vue === "avenir"
+                    ? "Aucun RDV planifié."
+                    : "Pas encore d’historique RDV."}
           </p>
         ) : (
           <>
             <ul className="divide-y divide-msk-ink/6 px-4">
-              {rows.map((a) => (
-                <li
-                  key={a.id}
-                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-msk-ink">{a.title}</p>
-                    <p className="text-sm text-msk-ink/60">
-                      {a.opportunity.organization.name} ·{" "}
-                      {a.startsAt.toLocaleString("fr-FR")}
-                      {a.location ? ` · ${a.location}` : ""}
-                    </p>
-                    <p className="text-xs text-msk-ink/40">
-                      {a.assignee.firstName} {a.assignee.lastName}
-                      {a.status !== "SCHEDULED" ? (
-                        <>
-                          {" "}
-                          ·{" "}
-                          <Badge
-                            tone={
-                              a.status === "DONE"
-                                ? "success"
-                                : a.status === "NO_SHOW"
-                                  ? "coral"
-                                  : "muted"
-                            }
+              {rows.map((a) => {
+                const isOverdue =
+                  a.status === CrmAppointmentStatus.SCHEDULED &&
+                  a.startsAt < todayStart;
+                const typeLabel = meetingTypeLabel(a.meetingType);
+                const previewText =
+                  a.status !== CrmAppointmentStatus.SCHEDULED
+                    ? a.outcomeNote
+                    : a.notes;
+
+                return (
+                  <li
+                    key={a.id}
+                    className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/crm/rdv/${a.id}`}
+                          className="font-medium text-msk-ink hover:text-msk-blue hover:underline"
+                        >
+                          {a.title}
+                        </Link>
+                        <Badge
+                          tone={appointmentStatusTone(a.status, isOverdue)}
+                        >
+                          {isOverdue
+                            ? "En retard"
+                            : APPOINTMENT_STATUS_LABELS[a.status]}
+                        </Badge>
+                        {typeLabel ? (
+                          <Badge tone="muted">{typeLabel}</Badge>
+                        ) : null}
+                      </div>
+
+                      <p className="text-sm text-msk-ink/65">
+                        <span className="tabular-nums">
+                          {formatTimeRange(a.startsAt, a.endsAt)}
+                        </span>
+                        {a.location ? ` · ${a.location}` : ""}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-msk-ink/50">
+                        {a.opportunity ? (
+                          <Link
+                            href={`/crm/prospects/${a.opportunity.id}`}
+                            className="font-medium text-msk-blue hover:underline"
                           >
-                            {a.status === "DONE"
-                              ? "Tenu"
-                              : a.status === "NO_SHOW"
-                                ? "Absent"
-                                : "Annulé"}
-                          </Badge>
-                        </>
+                            Prospect : {a.opportunity.organization.name}
+                          </Link>
+                        ) : null}
+                        {a.client ? (
+                          <Link
+                            href={`/commercial/clients/${a.client.id}`}
+                            className="font-medium text-msk-blue hover:underline"
+                          >
+                            Client : {a.client.name}
+                          </Link>
+                        ) : null}
+                        <span>
+                          · {a.assignee.firstName} {a.assignee.lastName}
+                        </span>
+                      </div>
+
+                      {previewText ? (
+                        <p className="line-clamp-2 text-xs text-msk-ink/55">
+                          {previewText}
+                        </p>
                       ) : null}
-                    </p>
-                  </div>
-                  {vue !== "clos" ? (
-                    <AppointmentActions
-                      appointmentId={a.id}
-                      opportunityId={a.opportunityId}
-                      className="shrink-0"
-                    />
-                  ) : (
-                    <Link
-                      href={`/crm/prospects/${a.opportunityId}`}
-                      className="text-sm font-medium text-msk-blue hover:underline"
-                    >
-                      Fiche
-                    </Link>
-                  )}
-                </li>
-              ))}
+                    </div>
+
+                    {a.status === CrmAppointmentStatus.SCHEDULED ? (
+                      <AppointmentActions
+                        appointmentId={a.id}
+                        opportunityId={a.opportunityId}
+                        clientId={a.clientId}
+                        initial={{
+                          title: a.title,
+                          startsAt: a.startsAt.toISOString(),
+                          endsAt: a.endsAt ? a.endsAt.toISOString() : null,
+                          location: a.location,
+                          meetingType: a.meetingType,
+                          notes: a.notes,
+                        }}
+                        className="shrink-0"
+                      />
+                    ) : (
+                      <Link
+                        href={`/crm/rdv/${a.id}`}
+                        className="shrink-0 text-sm font-medium text-msk-blue hover:underline"
+                      >
+                        Fiche RDV
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <ListPagination
               pathname="/crm/rdv"

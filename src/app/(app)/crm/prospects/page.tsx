@@ -64,7 +64,7 @@ export default async function CrmProspectsPage({
     !modalFiltersOthersPortfolio;
   const openOwn: Prisma.CrmOpportunityWhereInput = {
     ...ownScope,
-    stage: { notIn: ["GAGNE", "PERDU"] },
+    stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] },
     comClients: { none: {} },
   };
 

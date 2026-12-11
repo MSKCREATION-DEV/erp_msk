@@ -11,6 +11,7 @@ import {
   comQuoteScopeWhere,
 } from "@/lib/commercial/scope";
 import { crmVisibility, openProspectTaskWhere } from "@/lib/crm/scope";
+import { startOfLocalDay } from "@/lib/crm/relance-buckets";
 import { commercialTeamUserIds } from "@/lib/crm/team";
 import { COMMERCIAL_MODULES } from "@/lib/commercial/modules";
 import { canSeeCrmTeamView } from "@/lib/commercial/nav";
@@ -55,6 +56,7 @@ export default async function CommercialHubPage() {
         ? { assigneeId: { in: [user.id, ...teamIds] } }
         : { assigneeId: user.id };
 
+  const sod = startOfLocalDay(new Date());
   const [prospectsSuivis, prospectsTotal, overdue, openRelances, scripts, clients, openQuotes, unpaid] =
     await runSeries([
       /** Toujours « suivis par moi » (pas le périmètre team/global). */
@@ -63,7 +65,7 @@ export default async function CommercialHubPage() {
           ? prisma.crmOpportunity.count({
               where: {
                 ownerId: user.id,
-                stage: { notIn: ["GAGNE", "PERDU"] },
+                stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] },
               },
             })
           : Promise.resolve(0),
@@ -71,7 +73,7 @@ export default async function CommercialHubPage() {
       () =>
         canCrm
           ? prisma.crmOpportunity.count({
-              where: { stage: { notIn: ["GAGNE", "PERDU"] } },
+              where: { stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] } },
             })
           : Promise.resolve(0),
       () =>
@@ -79,7 +81,7 @@ export default async function CommercialHubPage() {
           ? prisma.crmTask.count({
               where: {
                 status: "OPEN",
-                dueAt: { lt: new Date() },
+                dueAt: { lt: sod },
                 ...openProspectTaskWhere(),
                 ...taskAssigneeWhere,
               },

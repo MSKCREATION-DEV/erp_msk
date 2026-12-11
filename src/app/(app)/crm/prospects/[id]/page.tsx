@@ -32,6 +32,7 @@ import {
 import { CHANNEL_TYPE_LABELS } from "@/lib/crm/channels";
 import { isTestOrgName } from "@/lib/crm/test-data";
 import { isDevisSlaBreached } from "@/lib/crm/devis-sla";
+import { startOfLocalDay } from "@/lib/crm/relance-buckets";
 import {
   formatComMoney,
   INVOICE_STATUS_LABELS,
@@ -39,6 +40,11 @@ import {
 } from "@/lib/commercial/labels";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
+import {
+  APPOINTMENT_STATUS_LABELS,
+  appointmentStatusTone,
+  meetingTypeLabel,
+} from "@/lib/crm/appointment-meta";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
@@ -58,6 +64,8 @@ import { OfferConfigBadges } from "@/components/crm/offer-config-badges";
 import { SocialNetworkBadges } from "@/components/crm/social-network-badges";
 import { ProspectHardDeleteControl } from "@/components/crm/prospect-hard-delete";
 import { ProspectSuiviSection } from "@/components/crm/prospect-suivi-section";
+import { ProspectDocsCard } from "@/components/crm/prospect-docs-card";
+import { listProspectDocuments } from "@/lib/crm/ged-prospect";
 import { countOutreachActivities } from "@/lib/crm/follow-up-count";
 import { loadProspectLinkedEntities } from "@/lib/crm/prospect-linked-entities";
 import {
@@ -67,10 +75,7 @@ import {
 } from "@/lib/crm/prospect-timeline";
 import { normalizeUiStage } from "@/lib/crm/guide-rules";
 import { DocPdfThumb } from "@/components/commercial/doc-pdf-thumb";
-import {
-  COM_DOCS_GATED,
-  COM_DOCS_GATED_HINT,
-} from "@/lib/commercial/gates";
+import { COM_DOCS_GATED } from "@/lib/commercial/gates";
 import { cn, fullName } from "@/lib/utils";
 
 const SCRIPT_CHANNELS = new Set([
@@ -108,9 +113,10 @@ export const metadata: Metadata = { title: "Fiche prospect" };
 
 function stageTone(
   stage: string,
-): "muted" | "success" | "coral" | "blue" {
+): "muted" | "success" | "coral" | "blue" | "ink" {
   if (stage === "GAGNE") return "success";
   if (stage === "PERDU") return "coral";
+  if (stage === "CLOTURE") return "ink";
   if (stage === "INTERESSE" || stage === "DEVIS_ENVOYE") return "blue";
   return "muted";
 }
@@ -243,6 +249,13 @@ export default async function CrmProspectDetailPage({
         take: 8,
         select: { id: true, title: true, dueAt: true },
       },
+      appointments: {
+        orderBy: { startsAt: "desc" },
+        take: 10,
+        include: {
+          assignee: { select: { firstName: true, lastName: true } },
+        },
+      },
       comQuotes: {
         orderBy: { createdAt: "desc" },
         take: 8,
@@ -279,6 +292,7 @@ export default async function CrmProspectDetailPage({
 
   const outreachCount = await countOutreachActivities(deal.id);
   const linkedEntities = await loadProspectLinkedEntities(deal.id);
+  const prospectDocs = await listProspectDocuments(deal.id);
 
   const pendingAssignment = await prisma.crmAssignmentRequest.findFirst({
     where: {
@@ -348,12 +362,13 @@ export default async function CrmProspectDetailPage({
   const docById = new Map(quoteDocs.map((d) => [d.id, d]));
 
   const lastActivity = deal.activities[0];
-  const now = new Date();
+  const sod = startOfLocalDay(new Date());
   const overdue =
     deal.followUpAt != null &&
-    deal.followUpAt < now &&
+    deal.followUpAt < sod &&
     deal.stage !== "GAGNE" &&
-    deal.stage !== "PERDU";
+    deal.stage !== "PERDU" &&
+    deal.stage !== "CLOTURE";
   const uiStage = normalizeUiStage(deal.stage);
   const devisDue = isDevisSlaBreached({
     stage: deal.stage,
@@ -400,7 +415,8 @@ export default async function CrmProspectDetailPage({
     deal.followUpAt == null &&
     uiStage !== "NOUVEAU" &&
     uiStage !== "GAGNE" &&
-    uiStage !== "PERDU";
+    uiStage !== "PERDU" &&
+    uiStage !== "CLOTURE";
   const readOnlyShared = !canMutate;
 
   const reassignCandidates = canReassign
@@ -716,6 +732,24 @@ export default async function CrmProspectDetailPage({
         <p className="rounded-xl border border-msk-blue/15 bg-msk-blue/4 px-4 py-2.5 text-sm text-msk-ink/65">
           {STAGE_HINTS.QUALIFICATION}
         </p>
+      ) : null}
+
+      {deal.stage === "CLOTURE" && deal.closeNote ? (
+        <Surface className="border border-msk-ink/12 bg-msk-chalk/60 px-5 py-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm font-semibold text-msk-ink">
+              Dossier clôturé
+            </p>
+            {deal.closedAt ? (
+              <span className="text-xs text-msk-ink/50">
+                le {deal.closedAt.toLocaleDateString("fr-FR")}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-msk-ink/80">
+            {deal.closeNote}
+          </p>
+        </Surface>
       ) : null}
 
       {readOnlyShared ? (
@@ -1067,98 +1101,155 @@ export default async function CrmProspectDetailPage({
         </div>
 
         <div className="@xl:col-span-6">
-          <Section title="Devis & factures">
-            {COM_DOCS_GATED ? (
-              <div className="rounded-xl border border-dashed border-msk-ink/12 bg-msk-chalk/30 px-4 py-6 text-center">
-                <p className="text-sm text-msk-ink/50">
-                  Devis et factures temporairement gelés
-                </p>
-                <p className="mt-1 text-xs text-msk-ink/40">{COM_DOCS_GATED_HINT}</p>
-                <p className="mt-2 text-xs text-msk-ink/45">
-                  Utilisez « Transformer en client » dès que le prospect est
-                  prêt à signer (même depuis À contacter).
-                </p>
-              </div>
-            ) : deal.comQuotes.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-msk-ink/12 bg-msk-chalk/30 px-4 py-6 text-center">
-                <p className="text-sm text-msk-ink/50">
-                  Aucun devis lié à ce prospect.
-                </p>
-                <p className="mt-1 text-xs text-msk-ink/40">
-                  Disponible au statut <strong>Intéressé</strong> via « Créer un
-                  devis ».
-                </p>
-              </div>
+          <ProspectDocsCard
+            opportunityId={deal.id}
+            offres={prospectDocs.offres}
+            devis={prospectDocs.devis}
+            canMutate={canMutate}
+            legacyQuotes={
+              !COM_DOCS_GATED && deal.comQuotes.length > 0 ? (
+                <ul className="space-y-3">
+                  {deal.comQuotes.map((q) => {
+                    const doc = q.gedDocumentId
+                      ? docById.get(q.gedDocumentId)
+                      : null;
+                    return (
+                      <li
+                        key={q.id}
+                        className="flex flex-col gap-3 rounded-xl border border-msk-ink/8 bg-white p-3.5 sm:flex-row sm:items-start"
+                      >
+                        {doc ? (
+                          <DocPdfThumb
+                            documentId={doc.id}
+                            title={
+                              doc.originalName ||
+                              q.number ||
+                              q.draftCode ||
+                              "Devis"
+                            }
+                            subtitle={`${QUOTE_STATUS_LABELS[q.status]} · ${formatComMoney(q.totalTtc, q.currency)}`}
+                            className="max-w-36 shrink-0"
+                          />
+                        ) : null}
+                        <div className="min-w-0 flex-1">
+                          <Link
+                            prefetch={false}
+                            href={`/commercial/devis/${q.id}`}
+                            className="text-sm font-semibold text-msk-blue hover:underline"
+                          >
+                            Devis {q.number || q.draftCode}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-msk-ink/45">
+                            {QUOTE_STATUS_LABELS[q.status]} ·{" "}
+                            {formatComMoney(q.totalTtc, q.currency)}
+                          </p>
+                          {q.invoices.length > 0 ? (
+                            <ul className="mt-2 space-y-1 border-t border-msk-ink/5 pt-2">
+                              {q.invoices.map((inv) => (
+                                <li
+                                  key={inv.id}
+                                  className="flex justify-between gap-2 text-xs"
+                                >
+                                  <Link
+                                    prefetch={false}
+                                    href={`/comptabilite/factures/${inv.id}`}
+                                    className="text-msk-blue hover:underline"
+                                  >
+                                    Facture {inv.number}
+                                  </Link>
+                                  <span className="text-msk-ink/45">
+                                    {INVOICE_STATUS_LABELS[inv.status]} ·{" "}
+                                    {formatComMoney(inv.totalTtc, inv.currency)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : undefined
+            }
+          />
+        </div>
+
+        <div className="@xl:col-span-12">
+          <Section
+            title="Rendez-vous"
+            action={
+              canMutate ? (
+                <Link
+                  href={`/crm/rdv/nouveau?opportunityId=${deal.id}`}
+                  className="inline-flex h-8 items-center rounded-lg bg-msk-blue px-3 text-xs font-medium text-white transition hover:bg-msk-blue/90"
+                >
+                  Planifier un RDV
+                </Link>
+              ) : undefined
+            }
+          >
+            {deal.appointments.length === 0 ? (
+              <p className="text-sm text-msk-ink/45">
+                Aucun rendez-vous planifié pour ce prospect.
+              </p>
             ) : (
-              <ul className="space-y-4">
-                {deal.comQuotes.map((q) => {
-                  const doc = q.gedDocumentId
-                    ? docById.get(q.gedDocumentId)
-                    : null;
+              <ul className="divide-y divide-msk-ink/6">
+                {deal.appointments.map((a) => {
+                  const typeLabel = meetingTypeLabel(a.meetingType);
+                  const isOverdue =
+                    a.status === "SCHEDULED" && a.startsAt < new Date();
+                  const preview =
+                    a.status !== "SCHEDULED" ? a.outcomeNote : a.notes;
                   return (
                     <li
-                      key={q.id}
-                      className="flex flex-col gap-3 rounded-2xl border border-msk-ink/8 bg-white p-4 sm:flex-row sm:items-start"
+                      key={a.id}
+                      className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      {doc ? (
-                        <DocPdfThumb
-                          documentId={doc.id}
-                          title={
-                            doc.originalName ||
-                            q.number ||
-                            q.draftCode ||
-                            "Devis"
-                          }
-                          subtitle={`${QUOTE_STATUS_LABELS[q.status]} · ${formatComMoney(q.totalTtc, q.currency)}`}
-                          className="max-w-36 shrink-0"
-                        />
-                      ) : (
-                        <div className="flex h-28 w-24 shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-msk-ink/15 bg-msk-chalk/40 text-center text-[10px] text-msk-ink/40">
-                          PDF
-                          <br />
-                          en attente
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            href={`/crm/rdv/${a.id}`}
+                            className="font-medium text-msk-ink hover:text-msk-blue hover:underline"
+                          >
+                            {a.title}
+                          </Link>
+                          <Badge
+                            tone={appointmentStatusTone(a.status, isOverdue)}
+                          >
+                            {isOverdue
+                              ? "En retard"
+                              : APPOINTMENT_STATUS_LABELS[a.status]}
+                          </Badge>
+                          {typeLabel ? (
+                            <Badge tone="muted">{typeLabel}</Badge>
+                          ) : null}
                         </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          prefetch={false}
-                          href={`/commercial/devis/${q.id}`}
-                          className="text-sm font-semibold text-msk-blue hover:underline"
-                        >
-                          Devis {q.number || q.draftCode}
-                        </Link>
-                        <p className="mt-0.5 text-xs text-msk-ink/45">
-                          {QUOTE_STATUS_LABELS[q.status]} ·{" "}
-                          {formatComMoney(q.totalTtc, q.currency)}
+                        <p className="text-xs text-msk-ink/60">
+                          <span className="tabular-nums">
+                            {a.startsAt.toLocaleString("fr-FR", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                          {a.location ? ` · ${a.location}` : ""} ·{" "}
+                          {a.assignee.firstName} {a.assignee.lastName}
                         </p>
-                        {!doc ? (
-                          <p className="mt-2 text-xs text-msk-ink/45">
-                            Ouvrez le devis pour générer le PDF (une seule fois).
+                        {preview ? (
+                          <p className="line-clamp-2 text-xs text-msk-ink/55">
+                            {preview}
                           </p>
                         ) : null}
-                        {q.invoices.length > 0 ? (
-                          <ul className="mt-2 space-y-1 border-t border-msk-ink/5 pt-2">
-                            {q.invoices.map((inv) => (
-                              <li
-                                key={inv.id}
-                                className="flex justify-between gap-2 text-xs"
-                              >
-                                <Link
-                                  prefetch={false}
-                                  href={`/comptabilite/factures/${inv.id}`}
-                                  className="text-msk-blue hover:underline"
-                                >
-                                  Facture {inv.number}
-                                </Link>
-                                <span className="text-msk-ink/45">
-                                  {INVOICE_STATUS_LABELS[inv.status]} ·{" "}
-                                  {formatComMoney(inv.totalTtc, inv.currency)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : null}
                       </div>
+                      <Link
+                        href={`/crm/rdv/${a.id}`}
+                        className="shrink-0 text-xs font-medium text-msk-blue hover:underline"
+                      >
+                        Fiche RDV
+                      </Link>
                     </li>
                   );
                 })}

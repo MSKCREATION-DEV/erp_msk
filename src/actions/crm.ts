@@ -18,6 +18,7 @@ import { hasPermission, type SessionUser } from "@/lib/rbac/resolve";
 import { writeAudit } from "@/lib/audit";
 import { normalizeOrgName } from "@/lib/crm/labels";
 import {
+  CLOSE_NOTE_MIN_LEN,
   CONTACT_COMMENT_MIN_LEN,
   CONTACT_STAGE_CHANNELS,
   followUpRequiredForStage,
@@ -32,8 +33,11 @@ import {
   canMutateCrmDeal,
   canReassignCrmDeal,
 } from "@/lib/crm/scope";
+import { uploadProspectDocumentBytes } from "@/lib/crm/ged-prospect";
+import { ALLOWED_MIME, MAX_UPLOAD_BYTES } from "@/lib/ged/constants";
 import { commercialTeamUserIds } from "@/lib/crm/team";
 import { syncOpportunityFollowUpTasks } from "@/lib/crm/sync-follow-up-tasks";
+import { parseFollowUpDate } from "@/lib/crm/relance-buckets";
 import {
   countLinkedEntities,
   loadProspectLinkedEntities,
@@ -147,8 +151,8 @@ const createProspectSchema = z
       });
     }
     if (data.followUpAt) {
-      const d = new Date(data.followUpAt);
-      if (Number.isNaN(d.getTime())) {
+      const d = parseFollowUpDate(data.followUpAt);
+      if (!d) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Date de relance invalide",
@@ -304,7 +308,7 @@ export async function createProspectAction(
   const budgetXofRaw = data.budgetXof.replace(/\s/g, "");
   const budgetXof = budgetXofRaw ? Number.parseInt(budgetXofRaw, 10) : null;
   const nextAction = data.nextAction || null;
-  const followUpAt = data.followUpAt ? new Date(data.followUpAt) : null;
+  const followUpAt = parseFollowUpDate(data.followUpAt);
   const notes = data.notes || null;
   const src = data.source;
 
@@ -537,8 +541,8 @@ const updateProspectSchema = z
       });
     }
     if (data.followUpAt) {
-      const d = new Date(data.followUpAt);
-      if (Number.isNaN(d.getTime())) {
+      const d = parseFollowUpDate(data.followUpAt);
+      if (!d) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Date de relance invalide",
@@ -625,9 +629,12 @@ export async function updateProspectAction(
 
   const budgetRaw = data.budgetXof.replace(/\s/g, "");
   const budgetXof = budgetRaw ? Number.parseInt(budgetRaw, 10) : null;
-  const followUpAt = data.followUpAt ? new Date(data.followUpAt) : null;
-  const followUpOk =
-    followUpAt && !Number.isNaN(followUpAt.getTime()) ? followUpAt : null;
+  const uiStage = normalizeUiStage(deal.stage);
+  const isClosed =
+    uiStage === "GAGNE" || uiStage === "PERDU" || uiStage === "CLOTURE";
+  const parsedFollowUp = parseFollowUpDate(data.followUpAt);
+  const followUpOk = isClosed ? null : parsedFollowUp;
+  const nextActionOk = isClosed ? null : data.nextAction || null;
   const primary = deal.organization.contacts[0];
   const changed: string[] = [];
 
@@ -741,7 +748,7 @@ export async function updateProspectAction(
           deal.title === deal.organization.name ? data.orgName : deal.title,
         source: data.source,
         budgetXof: Number.isFinite(budgetXof) ? budgetXof : null,
-        nextAction: data.nextAction || null,
+        nextAction: nextActionOk,
         followUpAt: followUpOk,
         lastActivityAt: new Date(),
       },
@@ -752,9 +759,9 @@ export async function updateProspectAction(
       organizationId: deal.organizationId,
       assigneeId: deal.ownerId,
       createdById: actor.id,
-      nextAction: data.nextAction || null,
+      nextAction: nextActionOk,
       followUpAt: followUpOk,
-      closeAs: followUpOk ? "DONE" : "CANCELLED",
+      closeAs: "CANCELLED",
     });
 
     const fieldLabels: Record<string, string> = {
@@ -805,6 +812,9 @@ export async function updateProspectAction(
   revalidatePath("/crm");
   revalidatePath("/crm/prospects");
   revalidatePath(`/crm/prospects/${deal.id}`);
+  revalidatePath("/crm/relances");
+  revalidatePath("/crm/equipe");
+  revalidatePath("/commercial");
   return redirectWithFlash(`/crm/prospects/${deal.id}`, "Prospect mis à jour.");
 }
 
@@ -1235,6 +1245,7 @@ export async function updateOpportunityStageAction(
   const stageRaw = String(formData.get("stage") ?? "");
   const lossReasonRaw = String(formData.get("lossReason") ?? "");
   const lossNote = String(formData.get("lossNote") ?? "").trim() || null;
+  const closeNote = String(formData.get("closeNote") ?? "").trim() || null;
   const contactChannelRaw = String(formData.get("contactChannel") ?? "").trim();
   const contactComment = String(formData.get("contactComment") ?? "").trim();
 
@@ -1246,7 +1257,10 @@ export async function updateOpportunityStageAction(
 
   const deal = await prisma.crmOpportunity.findUnique({
     where: { id },
-    include: { _count: { select: { activities: true } } },
+    include: {
+      organization: { select: { name: true } },
+      _count: { select: { activities: true } },
+    },
   });
   if (!deal) return { ok: false, error: "Opportunité introuvable" };
 
@@ -1273,6 +1287,25 @@ export async function updateOpportunityStageAction(
         ok: false,
         error:
           "Des éléments liés existent encore sur ce prospect — confirmez le passage Perdu après lecture.",
+      };
+    }
+  }
+
+  if (stage === "CLOTURE") {
+    if (!closeNote || closeNote.length < CLOSE_NOTE_MIN_LEN) {
+      return {
+        ok: false,
+        error: `Note explicative obligatoire (min. ${CLOSE_NOTE_MIN_LEN} caractères) pour clôturer le prospect.`,
+      };
+    }
+    const linked = await loadProspectLinkedEntities(id);
+    const linkedCount = countLinkedEntities(linked);
+    const confirmed = String(formData.get("confirmLinked") ?? "") === "1";
+    if (linkedCount > 0 && !confirmed) {
+      return {
+        ok: false,
+        error:
+          "Des éléments liés existent encore sur ce prospect — confirmez la clôture après lecture.",
       };
     }
   }
@@ -1328,6 +1361,70 @@ export async function updateOpportunityStageAction(
     };
   }
 
+  // Upload optionnel d'une Offre (QUALIFICATION) ou d'un Devis (DEVIS_ENVOYE)
+  const rawFile = formData.get("file");
+  const attachedFile =
+    (stage === "QUALIFICATION" || stage === "DEVIS_ENVOYE") &&
+    rawFile instanceof File &&
+    rawFile.size > 0
+      ? rawFile
+      : null;
+
+  let uploadedDoc: { documentId: string; originalName: string } | null = null;
+  if (attachedFile) {
+    if (attachedFile.size > MAX_UPLOAD_BYTES) {
+      return { ok: false, error: "Fichier trop volumineux (max. 20 Mo)." };
+    }
+    const allowedSet = new Set<string>([
+      ...ALLOWED_MIME,
+      "application/msword",
+    ]);
+    const lower = attachedFile.name.toLowerCase();
+    const mime =
+      attachedFile.type && attachedFile.type !== "application/octet-stream"
+        ? attachedFile.type
+        : lower.endsWith(".pdf")
+          ? "application/pdf"
+          : lower.endsWith(".docx")
+            ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            : lower.endsWith(".doc")
+              ? "application/msword"
+              : lower.endsWith(".xlsx")
+                ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                : lower.endsWith(".png")
+                  ? "image/png"
+                  : lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+                    ? "image/jpeg"
+                    : lower.endsWith(".webp")
+                      ? "image/webp"
+                      : attachedFile.type || "application/octet-stream";
+
+    if (!allowedSet.has(mime)) {
+      return {
+        ok: false,
+        error: `Format non pris en charge (${mime}). Utilisez PDF, Word, Excel ou image.`,
+      };
+    }
+
+    const bytes = Buffer.from(await attachedFile.arrayBuffer());
+    try {
+      uploadedDoc = await uploadProspectDocumentBytes({
+        actorId: actor.id,
+        opportunityId: id,
+        companyName: deal.organization.name,
+        kind: stage === "QUALIFICATION" ? "OFFRE" : "DEVIS",
+        fileName: attachedFile.name,
+        mime,
+        bytes,
+      });
+    } catch (e) {
+      return {
+        ok: false,
+        error: e instanceof Error ? e.message : "Échec de l’envoi vers la GED.",
+      };
+    }
+  }
+
   await prisma.$transaction(async (tx) => {
     await tx.crmOpportunity.update({
       where: { id },
@@ -1335,17 +1432,22 @@ export async function updateOpportunityStageAction(
         stage,
         lossReason: stage === "PERDU" ? (lossReasonRaw as CrmLossReason) : null,
         lossNote: stage === "PERDU" ? lossNote : null,
+        closeNote: stage === "CLOTURE" ? closeNote : null,
         wonAt: stage === "GAGNE" ? now : deal.wonAt,
         lostAt: stage === "PERDU" ? now : null,
+        closedAt: stage === "CLOTURE" ? now : null,
         interestedAt: enteringInteresse ? now : deal.interestedAt,
-        lastActivityAt: stageChanged || enteringContacte ? now : deal.lastActivityAt,
-        ...(stage === "PERDU"
+        lastActivityAt:
+          stageChanged || enteringContacte || uploadedDoc
+            ? now
+            : deal.lastActivityAt,
+        ...(stage === "PERDU" || stage === "CLOTURE"
           ? { followUpAt: null, nextAction: null }
           : {}),
       },
     });
 
-    if (stage === "PERDU") {
+    if (stage === "PERDU" || stage === "CLOTURE") {
       await tx.crmTask.updateMany({
         where: { opportunityId: id, status: CrmTaskStatus.OPEN },
         data: { status: CrmTaskStatus.CANCELLED, completedAt: now },
@@ -1363,7 +1465,8 @@ export async function updateOpportunityStageAction(
           status: "CANCELLED",
           resolvedAt: now,
           resolvedById: actor.id,
-          resolveNote: "Prospect marqué Perdu",
+          resolveNote:
+            stage === "PERDU" ? "Prospect marqué Perdu" : "Prospect clôturé",
         },
       });
     }
@@ -1402,11 +1505,29 @@ export async function updateOpportunityStageAction(
           type: CrmActivityType.NOTE,
           summary: `Statut : ${fromLabel} → ${toLabel}`,
           body:
-            stage === "PERDU" && lossNote
-              ? lossNote
-              : stage === "PERDU" && lossReasonRaw
-                ? `Motif : ${lossReasonRaw}`
-                : null,
+            stage === "CLOTURE" && closeNote
+              ? closeNote
+              : stage === "PERDU" && lossNote
+                ? lossNote
+                : stage === "PERDU" && lossReasonRaw
+                  ? `Motif : ${lossReasonRaw}`
+                  : null,
+          actorId: actor.id,
+          occurredAt: now,
+        },
+      });
+    }
+
+    if (uploadedDoc) {
+      const docLabel =
+        stage === "QUALIFICATION" ? "Offre déposée" : "Devis déposé";
+      await tx.crmActivity.create({
+        data: {
+          opportunityId: id,
+          organizationId: deal.organizationId,
+          type: CrmActivityType.NOTE,
+          summary: `${docLabel} : ${uploadedDoc.originalName}`,
+          body: null,
           actorId: actor.id,
           occurredAt: now,
         },
@@ -1433,7 +1554,11 @@ export async function updateOpportunityStageAction(
   }
 
   revalidatePath("/crm");
+  revalidatePath("/crm/prospects");
   revalidatePath(`/crm/prospects/${id}`);
+  revalidatePath("/crm/relances");
+  revalidatePath("/crm/rdv");
+  revalidatePath("/commercial");
   return { ok: true, message: "Étape mise à jour" };
 }
 
@@ -1447,7 +1572,7 @@ export async function logActivityAction(
   const body = String(formData.get("body") ?? "").trim() || null;
   const nextAction = String(formData.get("nextAction") ?? "").trim() || null;
   const followUpRaw = String(formData.get("followUpAt") ?? "").trim();
-  const followUpAt = followUpRaw ? new Date(followUpRaw) : null;
+  const followUpAt = parseFollowUpDate(followUpRaw);
 
   const typeParsed = activitySchema.safeParse(typeRaw);
   if (!opportunityId || !summary || !typeParsed.success) {
@@ -1511,7 +1636,7 @@ export async function logActivityAction(
         nextAction: resolvedNext || summary,
         followUpAt,
         completeTaskId: completeTaskId || null,
-        closeAs: "DONE",
+        closeAs: "CANCELLED",
         now,
       });
     } else if (completeTaskId) {
@@ -1528,12 +1653,31 @@ export async function logActivityAction(
           data: { status: CrmTaskStatus.DONE, completedAt: now },
         });
       }
+      const nextOpen = await tx.crmTask.findFirst({
+        where: {
+          opportunityId,
+          status: CrmTaskStatus.OPEN,
+          id: { not: completeTaskId },
+        },
+        orderBy: { dueAt: "asc" },
+        select: { dueAt: true, title: true },
+      });
+      await tx.crmOpportunity.update({
+        where: { id: opportunityId },
+        data: {
+          followUpAt: nextOpen?.dueAt ?? null,
+          nextAction: nextOpen?.title ?? null,
+        },
+      });
     }
   });
 
+  revalidatePath("/crm");
+  revalidatePath("/crm/prospects");
   revalidatePath(`/crm/prospects/${opportunityId}`);
   revalidatePath("/crm/relances");
-  revalidatePath("/crm");
+  revalidatePath("/crm/equipe");
+  revalidatePath("/commercial");
   return { ok: true, message: "Activité enregistrée" };
 }
 
@@ -1566,9 +1710,11 @@ export async function rescheduleTaskAction(
     return { ok: false, error: "Pas assigné à cette tâche" };
   }
 
-  const base = new Date();
-  base.setHours(12, 0, 0, 0);
-  base.setDate(base.getDate() + daysRaw);
+  const targetLocal = new Date();
+  targetLocal.setDate(targetLocal.getDate() + daysRaw);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const targetYmd = `${targetLocal.getFullYear()}-${pad(targetLocal.getMonth() + 1)}-${pad(targetLocal.getDate())}`;
+  const base = parseFollowUpDate(targetYmd)!;
 
   await prisma.crmTask.update({
     where: { id },
@@ -1593,8 +1739,10 @@ export async function rescheduleTaskAction(
     revalidatePath(`/crm/prospects/${task.opportunityId}`);
   }
 
-  revalidatePath("/crm/relances");
   revalidatePath("/crm");
+  revalidatePath("/crm/prospects");
+  revalidatePath("/crm/relances");
+  revalidatePath("/commercial");
   return {
     ok: true,
     message: `Relance reportée de ${daysRaw} jour${daysRaw > 1 ? "s" : ""}`,
@@ -1611,8 +1759,8 @@ export async function updateOpenTaskAction(
   const dueRaw = String(formData.get("dueAt") ?? "").trim();
   if (!id) return { ok: false, error: "Relance manquante" };
   if (!title) return { ok: false, error: "Intitulé obligatoire" };
-  const dueAt = dueRaw ? new Date(dueRaw) : null;
-  if (!dueAt || Number.isNaN(dueAt.getTime())) {
+  const dueAt = parseFollowUpDate(dueRaw);
+  if (!dueAt) {
     return { ok: false, error: "Date d’échéance invalide" };
   }
 
@@ -1650,8 +1798,10 @@ export async function updateOpenTaskAction(
   if (task.opportunityId) {
     revalidatePath(`/crm/prospects/${task.opportunityId}`);
   }
-  revalidatePath("/crm/relances");
   revalidatePath("/crm");
+  revalidatePath("/crm/prospects");
+  revalidatePath("/crm/relances");
+  revalidatePath("/commercial");
   return { ok: true, message: "Relance mise à jour" };
 }
 
@@ -1682,19 +1832,22 @@ export async function cancelTaskAction(
       data: { status: CrmTaskStatus.CANCELLED, completedAt: now },
     });
     if (task.opportunityId) {
-      const stillOpen = await tx.crmTask.count({
+      const nextOpen = await tx.crmTask.findFirst({
         where: {
           opportunityId: task.opportunityId,
           status: CrmTaskStatus.OPEN,
           id: { not: id },
         },
+        orderBy: { dueAt: "asc" },
+        select: { dueAt: true, title: true },
       });
-      if (stillOpen === 0) {
-        await tx.crmOpportunity.update({
-          where: { id: task.opportunityId },
-          data: { followUpAt: null, nextAction: null },
-        });
-      }
+      await tx.crmOpportunity.update({
+        where: { id: task.opportunityId },
+        data: {
+          followUpAt: nextOpen?.dueAt ?? null,
+          nextAction: nextOpen?.title ?? null,
+        },
+      });
       await tx.crmActivity.create({
         data: {
           opportunityId: task.opportunityId,
@@ -1711,8 +1864,10 @@ export async function cancelTaskAction(
   if (task.opportunityId) {
     revalidatePath(`/crm/prospects/${task.opportunityId}`);
   }
-  revalidatePath("/crm/relances");
   revalidatePath("/crm");
+  revalidatePath("/crm/prospects");
+  revalidatePath("/crm/relances");
+  revalidatePath("/commercial");
   return { ok: true, message: "Relance annulée" };
 }
 

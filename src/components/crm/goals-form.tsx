@@ -41,6 +41,7 @@ export function GoalsForm({
   periodStart: initialPeriodStart,
   weeks,
   cancelHref,
+  inheritedFromLabel,
 }: {
   scope: "USER" | "TEAM";
   initial: Record<GoalMetric, number>;
@@ -51,6 +52,8 @@ export function GoalsForm({
   periodStart: string;
   weeks?: WeekOption[];
   cancelHref?: string;
+  /** Date formatée si les valeurs initiales proviennent d’une reconduction. */
+  inheritedFromLabel?: string | null;
 }) {
   const router = useRouter();
   const { pending, run } = usePendingAction();
@@ -131,8 +134,19 @@ export function GoalsForm({
             <p className="mt-0.5 text-xs text-msk-ink/45">
               Saisissez les cibles dans l’unité choisie — les équivalents se
               calculent automatiquement (jours ouvrés : 5 j / sem., 22 j /
-              mois).
+              mois). Les objectifs enregistrés sont reconduits automatiquement
+              sur les périodes suivantes jusqu’à modification.
             </p>
+            {inheritedFromLabel ? (
+              <p className="mt-2 rounded-lg border border-msk-blue/15 bg-msk-blue/5 px-3 py-1.5 text-xs text-msk-ink/70">
+                Valeurs préremplies par reconduction automatique depuis la
+                période du{" "}
+                <span className="font-medium text-msk-blue">
+                  {inheritedFromLabel}
+                </span>
+                .
+              </p>
+            ) : null}
           </div>
 
           <div>

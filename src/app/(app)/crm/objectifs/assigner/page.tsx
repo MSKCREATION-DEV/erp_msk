@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/rbac/resolve";
 import { listCommercialRoster } from "@/lib/crm/team";
-import { loadTeamGoalsForPeriod } from "@/lib/crm/goals";
+import {
+  GOAL_METRICS,
+  loadTeamGoalsDetailForPeriod,
+  type GoalMetric,
+} from "@/lib/crm/goals";
 import {
   assignFormDefaults,
   defaultAssignPeriod,
@@ -34,7 +38,27 @@ export default async function ObjectifsAssignerEquipePage({
   const sp = normalizeSearchParams(await searchParams);
   const period = defaultAssignPeriod(sp);
   const { grain, periodStartIso, weeks } = assignFormDefaults(period);
-  const teamGoals = await loadTeamGoalsForPeriod(period);
+  const teamDetails = await loadTeamGoalsDetailForPeriod(period);
+  const teamGoals = {} as Record<GoalMetric, number>;
+  let latestInherited: Date | null = null;
+  for (const m of GOAL_METRICS) {
+    teamGoals[m] = teamDetails[m].target;
+    if (
+      teamDetails[m].source === "team_inherited" &&
+      teamDetails[m].fromPeriodStart &&
+      (!latestInherited || teamDetails[m].fromPeriodStart > latestInherited)
+    ) {
+      latestInherited = teamDetails[m].fromPeriodStart;
+    }
+  }
+  const inheritedFromLabel = latestInherited
+    ? latestInherited.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : null;
 
   const roster = await listCommercialRoster({
     mode: "assign",
@@ -72,6 +96,7 @@ export default async function ObjectifsAssignerEquipePage({
           weeks={weeks}
           cancelHref="/crm/objectifs"
           submitLabel="Enregistrer l’assignation globale"
+          inheritedFromLabel={inheritedFromLabel}
         />
       </Surface>
     </PageShell>

@@ -21,6 +21,7 @@ import {
   stagesForFilter,
 } from "@/lib/crm/labels";
 import { isTestOrgName } from "@/lib/crm/test-data";
+import { startOfLocalDay } from "@/lib/crm/relance-buckets";
 import {
   clampPage,
   DEFAULT_PAGE_SIZE,
@@ -78,9 +79,10 @@ const PROSPECT_SORT_COLUMNS = {
   | "createdBy"
 >;
 
-function stageTone(stage: string): "muted" | "success" | "coral" | "blue" {
+function stageTone(stage: string): "muted" | "success" | "coral" | "blue" | "ink" {
   if (stage === "GAGNE") return "success";
   if (stage === "PERDU") return "coral";
+  if (stage === "CLOTURE") return "ink";
   if (stage === "INTERESSE" || stage === "DEVIS_ENVOYE") return "blue";
   return "muted";
 }
@@ -147,9 +149,9 @@ export function buildProspectWhere(
   }
 
   if (sp.late === "1") {
-    where.followUpAt = { lt: now };
+    where.followUpAt = { lt: startOfLocalDay(now) };
     where.stage = {
-      in: PROSPECT_LIST_STAGES.filter((s) => s !== "PERDU"),
+      in: PROSPECT_LIST_STAGES.filter((s) => s !== "PERDU" && s !== "CLOTURE"),
     };
   }
 
@@ -558,9 +560,10 @@ export async function ProspectsResults({
                 const c = d.organization.contacts[0];
                 const overdue =
                   d.followUpAt != null &&
-                  d.followUpAt < now &&
+                  d.followUpAt < startOfLocalDay(now) &&
                   d.stage !== "GAGNE" &&
-                  d.stage !== "PERDU";
+                  d.stage !== "PERDU" &&
+                  d.stage !== "CLOTURE";
                 const uiStage = normalizeUiStage(d.stage);
                 return (
                   <ClickableRowLink

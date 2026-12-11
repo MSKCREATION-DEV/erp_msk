@@ -274,9 +274,10 @@ async function loadOutreachDonePage(opts: {
   return { total, page, rows };
 }
 
-function stageTone(stage: string): "muted" | "success" | "coral" | "blue" {
+function stageTone(stage: string): "muted" | "success" | "coral" | "blue" | "ink" {
   if (stage === "GAGNE") return "success";
   if (stage === "PERDU") return "coral";
+  if (stage === "CLOTURE") return "ink";
   if (stage === "INTERESSE" || stage === "DEVIS_ENVOYE") return "blue";
   return "muted";
 }

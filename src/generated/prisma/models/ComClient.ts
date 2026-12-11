@@ -352,6 +352,7 @@ export type ComClientWhereInput = {
   payments?: Prisma.ComPaymentListRelationFilter
   creditNotes?: Prisma.ComCreditNoteListRelationFilter
   events?: Prisma.ComClientEventListRelationFilter
+  crmAppointments?: Prisma.CrmAppointmentListRelationFilter
 }
 
 export type ComClientOrderByWithRelationInput = {
@@ -390,6 +391,7 @@ export type ComClientOrderByWithRelationInput = {
   payments?: Prisma.ComPaymentOrderByRelationAggregateInput
   creditNotes?: Prisma.ComCreditNoteOrderByRelationAggregateInput
   events?: Prisma.ComClientEventOrderByRelationAggregateInput
+  crmAppointments?: Prisma.CrmAppointmentOrderByRelationAggregateInput
 }
 
 export type ComClientWhereUniqueInput = Prisma.AtLeast<{
@@ -431,6 +433,7 @@ export type ComClientWhereUniqueInput = Prisma.AtLeast<{
   payments?: Prisma.ComPaymentListRelationFilter
   creditNotes?: Prisma.ComCreditNoteListRelationFilter
   events?: Prisma.ComClientEventListRelationFilter
+  crmAppointments?: Prisma.CrmAppointmentListRelationFilter
 }, "id" | "gedFolderCode">
 
 export type ComClientOrderByWithAggregationInput = {
@@ -527,6 +530,7 @@ export type ComClientCreateInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateInput = {
@@ -561,6 +565,7 @@ export type ComClientUncheckedCreateInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUpdateInput = {
@@ -595,6 +600,7 @@ export type ComClientUpdateInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateInput = {
@@ -629,6 +635,7 @@ export type ComClientUncheckedUpdateInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateManyInput = {
@@ -719,6 +726,11 @@ export type ComClientListRelationFilter = {
 
 export type ComClientOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ComClientNullableScalarRelationFilter = {
+  is?: Prisma.ComClientWhereInput | null
+  isNot?: Prisma.ComClientWhereInput | null
 }
 
 export type ComClientCountOrderByAggregateInput = {
@@ -978,6 +990,22 @@ export type ComClientUncheckedUpdateManyWithoutSourceOpportunityNestedInput = {
   deleteMany?: Prisma.ComClientScalarWhereInput | Prisma.ComClientScalarWhereInput[]
 }
 
+export type ComClientCreateNestedOneWithoutCrmAppointmentsInput = {
+  create?: Prisma.XOR<Prisma.ComClientCreateWithoutCrmAppointmentsInput, Prisma.ComClientUncheckedCreateWithoutCrmAppointmentsInput>
+  connectOrCreate?: Prisma.ComClientCreateOrConnectWithoutCrmAppointmentsInput
+  connect?: Prisma.ComClientWhereUniqueInput
+}
+
+export type ComClientUpdateOneWithoutCrmAppointmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ComClientCreateWithoutCrmAppointmentsInput, Prisma.ComClientUncheckedCreateWithoutCrmAppointmentsInput>
+  connectOrCreate?: Prisma.ComClientCreateOrConnectWithoutCrmAppointmentsInput
+  upsert?: Prisma.ComClientUpsertWithoutCrmAppointmentsInput
+  disconnect?: Prisma.ComClientWhereInput | boolean
+  delete?: Prisma.ComClientWhereInput | boolean
+  connect?: Prisma.ComClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ComClientUpdateToOneWithWhereWithoutCrmAppointmentsInput, Prisma.ComClientUpdateWithoutCrmAppointmentsInput>, Prisma.ComClientUncheckedUpdateWithoutCrmAppointmentsInput>
+}
+
 export type EnumComClientTypeFieldUpdateOperationsInput = {
   set?: $Enums.ComClientType
 }
@@ -1101,6 +1129,7 @@ export type ComClientCreateWithoutOwnerInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutOwnerInput = {
@@ -1134,6 +1163,7 @@ export type ComClientUncheckedCreateWithoutOwnerInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutOwnerInput = {
@@ -1177,6 +1207,7 @@ export type ComClientCreateWithoutCreatedByInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutCreatedByInput = {
@@ -1210,6 +1241,7 @@ export type ComClientUncheckedCreateWithoutCreatedByInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutCreatedByInput = {
@@ -1316,6 +1348,7 @@ export type ComClientCreateWithoutCrmOrganizationInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutCrmOrganizationInput = {
@@ -1349,6 +1382,7 @@ export type ComClientUncheckedCreateWithoutCrmOrganizationInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutCrmOrganizationInput = {
@@ -1408,6 +1442,7 @@ export type ComClientCreateWithoutSourceOpportunityInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutSourceOpportunityInput = {
@@ -1441,6 +1476,7 @@ export type ComClientUncheckedCreateWithoutSourceOpportunityInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutSourceOpportunityInput = {
@@ -1467,6 +1503,158 @@ export type ComClientUpdateWithWhereUniqueWithoutSourceOpportunityInput = {
 export type ComClientUpdateManyWithWhereWithoutSourceOpportunityInput = {
   where: Prisma.ComClientScalarWhereInput
   data: Prisma.XOR<Prisma.ComClientUpdateManyMutationInput, Prisma.ComClientUncheckedUpdateManyWithoutSourceOpportunityInput>
+}
+
+export type ComClientCreateWithoutCrmAppointmentsInput = {
+  id?: string
+  name: string
+  normalizedName: string
+  legalName?: string | null
+  clientType?: $Enums.ComClientType
+  status?: $Enums.ComClientStatus
+  sector?: string | null
+  gedFolderCode: string
+  contactName?: string | null
+  contactRole?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  taxId?: string | null
+  notes?: string | null
+  includeTravelDefault?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmOrganization?: Prisma.CrmOrganizationCreateNestedOneWithoutComClientsInput
+  sourceOpportunity?: Prisma.CrmOpportunityCreateNestedOneWithoutComClientsInput
+  owner: Prisma.UserCreateNestedOneWithoutComClientsOwnedInput
+  createdBy: Prisma.UserCreateNestedOneWithoutComClientsCreatedInput
+  quotes?: Prisma.ComQuoteCreateNestedManyWithoutClientInput
+  invoices?: Prisma.ComInvoiceCreateNestedManyWithoutClientInput
+  contracts?: Prisma.ComContractCreateNestedManyWithoutClientInput
+  payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
+  creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
+  events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+}
+
+export type ComClientUncheckedCreateWithoutCrmAppointmentsInput = {
+  id?: string
+  name: string
+  normalizedName: string
+  legalName?: string | null
+  clientType?: $Enums.ComClientType
+  status?: $Enums.ComClientStatus
+  sector?: string | null
+  gedFolderCode: string
+  contactName?: string | null
+  contactRole?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  taxId?: string | null
+  notes?: string | null
+  includeTravelDefault?: boolean
+  crmOrganizationId?: string | null
+  sourceOpportunityId?: string | null
+  ownerId: string
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotes?: Prisma.ComQuoteUncheckedCreateNestedManyWithoutClientInput
+  invoices?: Prisma.ComInvoiceUncheckedCreateNestedManyWithoutClientInput
+  contracts?: Prisma.ComContractUncheckedCreateNestedManyWithoutClientInput
+  payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
+  creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
+  events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ComClientCreateOrConnectWithoutCrmAppointmentsInput = {
+  where: Prisma.ComClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ComClientCreateWithoutCrmAppointmentsInput, Prisma.ComClientUncheckedCreateWithoutCrmAppointmentsInput>
+}
+
+export type ComClientUpsertWithoutCrmAppointmentsInput = {
+  update: Prisma.XOR<Prisma.ComClientUpdateWithoutCrmAppointmentsInput, Prisma.ComClientUncheckedUpdateWithoutCrmAppointmentsInput>
+  create: Prisma.XOR<Prisma.ComClientCreateWithoutCrmAppointmentsInput, Prisma.ComClientUncheckedCreateWithoutCrmAppointmentsInput>
+  where?: Prisma.ComClientWhereInput
+}
+
+export type ComClientUpdateToOneWithWhereWithoutCrmAppointmentsInput = {
+  where?: Prisma.ComClientWhereInput
+  data: Prisma.XOR<Prisma.ComClientUpdateWithoutCrmAppointmentsInput, Prisma.ComClientUncheckedUpdateWithoutCrmAppointmentsInput>
+}
+
+export type ComClientUpdateWithoutCrmAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedName?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientType?: Prisma.EnumComClientTypeFieldUpdateOperationsInput | $Enums.ComClientType
+  status?: Prisma.EnumComClientStatusFieldUpdateOperationsInput | $Enums.ComClientStatus
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gedFolderCode?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  includeTravelDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmOrganization?: Prisma.CrmOrganizationUpdateOneWithoutComClientsNestedInput
+  sourceOpportunity?: Prisma.CrmOpportunityUpdateOneWithoutComClientsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutComClientsOwnedNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutComClientsCreatedNestedInput
+  quotes?: Prisma.ComQuoteUpdateManyWithoutClientNestedInput
+  invoices?: Prisma.ComInvoiceUpdateManyWithoutClientNestedInput
+  contracts?: Prisma.ComContractUpdateManyWithoutClientNestedInput
+  payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
+  creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
+  events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+}
+
+export type ComClientUncheckedUpdateWithoutCrmAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedName?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientType?: Prisma.EnumComClientTypeFieldUpdateOperationsInput | $Enums.ComClientType
+  status?: Prisma.EnumComClientStatusFieldUpdateOperationsInput | $Enums.ComClientStatus
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gedFolderCode?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  includeTravelDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  crmOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceOpportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotes?: Prisma.ComQuoteUncheckedUpdateManyWithoutClientNestedInput
+  invoices?: Prisma.ComInvoiceUncheckedUpdateManyWithoutClientNestedInput
+  contracts?: Prisma.ComContractUncheckedUpdateManyWithoutClientNestedInput
+  payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
+  creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
+  events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateWithoutQuotesInput = {
@@ -1500,6 +1688,7 @@ export type ComClientCreateWithoutQuotesInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutQuotesInput = {
@@ -1533,6 +1722,7 @@ export type ComClientUncheckedCreateWithoutQuotesInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutQuotesInput = {
@@ -1582,6 +1772,7 @@ export type ComClientUpdateWithoutQuotesInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutQuotesInput = {
@@ -1615,6 +1806,7 @@ export type ComClientUncheckedUpdateWithoutQuotesInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateWithoutContractsInput = {
@@ -1648,6 +1840,7 @@ export type ComClientCreateWithoutContractsInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutContractsInput = {
@@ -1681,6 +1874,7 @@ export type ComClientUncheckedCreateWithoutContractsInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutContractsInput = {
@@ -1730,6 +1924,7 @@ export type ComClientUpdateWithoutContractsInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutContractsInput = {
@@ -1763,6 +1958,7 @@ export type ComClientUncheckedUpdateWithoutContractsInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateWithoutInvoicesInput = {
@@ -1796,6 +1992,7 @@ export type ComClientCreateWithoutInvoicesInput = {
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutInvoicesInput = {
@@ -1829,6 +2026,7 @@ export type ComClientUncheckedCreateWithoutInvoicesInput = {
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutInvoicesInput = {
@@ -1878,6 +2076,7 @@ export type ComClientUpdateWithoutInvoicesInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutInvoicesInput = {
@@ -1911,6 +2110,7 @@ export type ComClientUncheckedUpdateWithoutInvoicesInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateWithoutCreditNotesInput = {
@@ -1944,6 +2144,7 @@ export type ComClientCreateWithoutCreditNotesInput = {
   contracts?: Prisma.ComContractCreateNestedManyWithoutClientInput
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutCreditNotesInput = {
@@ -1977,6 +2178,7 @@ export type ComClientUncheckedCreateWithoutCreditNotesInput = {
   contracts?: Prisma.ComContractUncheckedCreateNestedManyWithoutClientInput
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutCreditNotesInput = {
@@ -2026,6 +2228,7 @@ export type ComClientUpdateWithoutCreditNotesInput = {
   contracts?: Prisma.ComContractUpdateManyWithoutClientNestedInput
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutCreditNotesInput = {
@@ -2059,6 +2262,7 @@ export type ComClientUncheckedUpdateWithoutCreditNotesInput = {
   contracts?: Prisma.ComContractUncheckedUpdateManyWithoutClientNestedInput
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateWithoutPaymentsInput = {
@@ -2092,6 +2296,7 @@ export type ComClientCreateWithoutPaymentsInput = {
   contracts?: Prisma.ComContractCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutPaymentsInput = {
@@ -2125,6 +2330,7 @@ export type ComClientUncheckedCreateWithoutPaymentsInput = {
   contracts?: Prisma.ComContractUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
   events?: Prisma.ComClientEventUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutPaymentsInput = {
@@ -2174,6 +2380,7 @@ export type ComClientUpdateWithoutPaymentsInput = {
   contracts?: Prisma.ComContractUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutPaymentsInput = {
@@ -2207,6 +2414,7 @@ export type ComClientUncheckedUpdateWithoutPaymentsInput = {
   contracts?: Prisma.ComContractUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateWithoutEventsInput = {
@@ -2240,6 +2448,7 @@ export type ComClientCreateWithoutEventsInput = {
   contracts?: Prisma.ComContractCreateNestedManyWithoutClientInput
   payments?: Prisma.ComPaymentCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentCreateNestedManyWithoutClientInput
 }
 
 export type ComClientUncheckedCreateWithoutEventsInput = {
@@ -2273,6 +2482,7 @@ export type ComClientUncheckedCreateWithoutEventsInput = {
   contracts?: Prisma.ComContractUncheckedCreateNestedManyWithoutClientInput
   payments?: Prisma.ComPaymentUncheckedCreateNestedManyWithoutClientInput
   creditNotes?: Prisma.ComCreditNoteUncheckedCreateNestedManyWithoutClientInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ComClientCreateOrConnectWithoutEventsInput = {
@@ -2322,6 +2532,7 @@ export type ComClientUpdateWithoutEventsInput = {
   contracts?: Prisma.ComContractUpdateManyWithoutClientNestedInput
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutEventsInput = {
@@ -2355,6 +2566,7 @@ export type ComClientUncheckedUpdateWithoutEventsInput = {
   contracts?: Prisma.ComContractUncheckedUpdateManyWithoutClientNestedInput
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientCreateManyOwnerInput = {
@@ -2442,6 +2654,7 @@ export type ComClientUpdateWithoutOwnerInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutOwnerInput = {
@@ -2475,6 +2688,7 @@ export type ComClientUncheckedUpdateWithoutOwnerInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateManyWithoutOwnerInput = {
@@ -2535,6 +2749,7 @@ export type ComClientUpdateWithoutCreatedByInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutCreatedByInput = {
@@ -2568,6 +2783,7 @@ export type ComClientUncheckedUpdateWithoutCreatedByInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateManyWithoutCreatedByInput = {
@@ -2655,6 +2871,7 @@ export type ComClientUpdateWithoutCrmOrganizationInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutCrmOrganizationInput = {
@@ -2688,6 +2905,7 @@ export type ComClientUncheckedUpdateWithoutCrmOrganizationInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateManyWithoutCrmOrganizationInput = {
@@ -2775,6 +2993,7 @@ export type ComClientUpdateWithoutSourceOpportunityInput = {
   payments?: Prisma.ComPaymentUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateWithoutSourceOpportunityInput = {
@@ -2808,6 +3027,7 @@ export type ComClientUncheckedUpdateWithoutSourceOpportunityInput = {
   payments?: Prisma.ComPaymentUncheckedUpdateManyWithoutClientNestedInput
   creditNotes?: Prisma.ComCreditNoteUncheckedUpdateManyWithoutClientNestedInput
   events?: Prisma.ComClientEventUncheckedUpdateManyWithoutClientNestedInput
+  crmAppointments?: Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ComClientUncheckedUpdateManyWithoutSourceOpportunityInput = {
@@ -2849,6 +3069,7 @@ export type ComClientCountOutputType = {
   payments: number
   creditNotes: number
   events: number
+  crmAppointments: number
 }
 
 export type ComClientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2858,6 +3079,7 @@ export type ComClientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   payments?: boolean | ComClientCountOutputTypeCountPaymentsArgs
   creditNotes?: boolean | ComClientCountOutputTypeCountCreditNotesArgs
   events?: boolean | ComClientCountOutputTypeCountEventsArgs
+  crmAppointments?: boolean | ComClientCountOutputTypeCountCrmAppointmentsArgs
 }
 
 /**
@@ -2912,6 +3134,13 @@ export type ComClientCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Type
   where?: Prisma.ComClientEventWhereInput
 }
 
+/**
+ * ComClientCountOutputType without action
+ */
+export type ComClientCountOutputTypeCountCrmAppointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CrmAppointmentWhereInput
+}
+
 
 export type ComClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2949,6 +3178,7 @@ export type ComClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   payments?: boolean | Prisma.ComClient$paymentsArgs<ExtArgs>
   creditNotes?: boolean | Prisma.ComClient$creditNotesArgs<ExtArgs>
   events?: boolean | Prisma.ComClient$eventsArgs<ExtArgs>
+  crmAppointments?: boolean | Prisma.ComClient$crmAppointmentsArgs<ExtArgs>
   _count?: boolean | Prisma.ComClientCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["comClient"]>
 
@@ -3056,6 +3286,7 @@ export type ComClientInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   payments?: boolean | Prisma.ComClient$paymentsArgs<ExtArgs>
   creditNotes?: boolean | Prisma.ComClient$creditNotesArgs<ExtArgs>
   events?: boolean | Prisma.ComClient$eventsArgs<ExtArgs>
+  crmAppointments?: boolean | Prisma.ComClient$crmAppointmentsArgs<ExtArgs>
   _count?: boolean | Prisma.ComClientCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ComClientIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3084,6 +3315,7 @@ export type $ComClientPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     payments: Prisma.$ComPaymentPayload<ExtArgs>[]
     creditNotes: Prisma.$ComCreditNotePayload<ExtArgs>[]
     events: Prisma.$ComClientEventPayload<ExtArgs>[]
+    crmAppointments: Prisma.$CrmAppointmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3518,6 +3750,7 @@ export interface Prisma__ComClientClient<T, Null = never, ExtArgs extends runtim
   payments<T extends Prisma.ComClient$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ComClient$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   creditNotes<T extends Prisma.ComClient$creditNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ComClient$creditNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComCreditNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.ComClient$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ComClient$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComClientEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  crmAppointments<T extends Prisma.ComClient$crmAppointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ComClient$crmAppointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CrmAppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4152,6 +4385,30 @@ export type ComClient$eventsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ComClientEventScalarFieldEnum | Prisma.ComClientEventScalarFieldEnum[]
+}
+
+/**
+ * ComClient.crmAppointments
+ */
+export type ComClient$crmAppointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CrmAppointment
+   */
+  select?: Prisma.CrmAppointmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CrmAppointment
+   */
+  omit?: Prisma.CrmAppointmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CrmAppointmentInclude<ExtArgs> | null
+  where?: Prisma.CrmAppointmentWhereInput
+  orderBy?: Prisma.CrmAppointmentOrderByWithRelationInput | Prisma.CrmAppointmentOrderByWithRelationInput[]
+  cursor?: Prisma.CrmAppointmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CrmAppointmentScalarFieldEnum | Prisma.CrmAppointmentScalarFieldEnum[]
 }
 
 /**

@@ -20,7 +20,11 @@ export function hasGedAccess(user: SessionUser): boolean {
  * - Son dossier Collaborateurs
  * Pas de Comptabilité / Modèles.
  */
-const SCOPED_YEAR_ROOT_CODES = new Set(["03_CLIENTS", "05_COLLABORATEURS"]);
+const SCOPED_YEAR_ROOT_CODES = new Set([
+  "03_CLIENTS",
+  "05_COLLABORATEURS",
+  "06_PROSPECTS",
+]);
 
 function yearFromPath(path: string): number | null {
   const m = path.match(/^\/(\d{4})(?:\/|$)/);
@@ -29,7 +33,7 @@ function yearFromPath(path: string): number | null {
 
 /** Conteneurs listables mais sans docs à la racine (scoped). */
 export function isScopedContainerRoot(path: string): boolean {
-  return /^\/\d{4}\/(03_CLIENTS|05_COLLABORATEURS)$/.test(path);
+  return /^\/\d{4}\/(03_CLIENTS|05_COLLABORATEURS|06_PROSPECTS)$/.test(path);
 }
 
 /** Prefixe autorisé sous Collaborateurs pour cet utilisateur. */
@@ -63,10 +67,20 @@ export async function canViewFolderPath(
   path: string,
 ): Promise<boolean> {
   if (hasFullGedBrowse(user)) return true;
-  if (!hasPermission(user, "ged.view_scoped")) return false;
 
   const year = yearFromPath(path) ?? new Date().getFullYear();
   const yearRoot = `/${year}`;
+
+  // Prospects CRM — accessible à tout utilisateur ayant crm.access
+  if (
+    hasPermission(user, "crm.access") &&
+    (path === `${yearRoot}/06_PROSPECTS` ||
+      path.startsWith(`${yearRoot}/06_PROSPECTS/`))
+  ) {
+    return true;
+  }
+
+  if (!hasPermission(user, "ged.view_scoped")) return false;
 
   // Racine année : OK (liste filtrée ensuite)
   if (path === yearRoot) return true;
@@ -112,7 +126,11 @@ export async function filterVisibleFolders<
 
   // Enfants de la racine année
   if (!parentPath || parentPath === yearRoot) {
-    return folders.filter((f) => SCOPED_YEAR_ROOT_CODES.has(f.code));
+    return folders.filter((f) => {
+      if (!SCOPED_YEAR_ROOT_CODES.has(f.code)) return false;
+      if (f.code === "06_PROSPECTS") return hasPermission(user, "crm.access");
+      return true;
+    });
   }
 
   // Enfants de 03_CLIENTS

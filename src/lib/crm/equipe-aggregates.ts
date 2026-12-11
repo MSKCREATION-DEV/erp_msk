@@ -2,6 +2,7 @@ import type { CrmPipelineStage, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { normalizeUiStage } from "@/lib/crm/guide-rules";
 import { STAGE_ORDER } from "@/lib/crm/labels";
+import { startOfLocalDay } from "@/lib/crm/relance-buckets";
 
 export type EquipeOwnerAgg = {
   ownerId: string;
@@ -48,7 +49,7 @@ export async function loadEquipeOwnerAggregates(
     row.byStage[stage] = (row.byStage[stage] ?? 0) + n;
     if (stage === "GAGNE") {
       row.clients += n;
-    } else if (stage !== "PERDU") {
+    } else if (stage !== "PERDU" && stage !== "CLOTURE") {
       row.total += n;
       row.caOpen += Number(g._sum.budgetXof ?? 0);
     }
@@ -61,8 +62,8 @@ export async function loadEquipeOwnerAggregates(
       AND: [
         where,
         {
-          stage: { notIn: ["GAGNE", "PERDU"] },
-          followUpAt: { lt: new Date() },
+          stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] },
+          followUpAt: { lt: startOfLocalDay(new Date()) },
         },
       ],
     },

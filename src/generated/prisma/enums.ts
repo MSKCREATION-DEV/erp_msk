@@ -247,7 +247,8 @@ export const CrmPipelineStage = {
   DEVIS_ENVOYE: 'DEVIS_ENVOYE',
   NEGOCIATION: 'NEGOCIATION',
   GAGNE: 'GAGNE',
-  PERDU: 'PERDU'
+  PERDU: 'PERDU',
+  CLOTURE: 'CLOTURE'
 } as const
 
 export type CrmPipelineStage = (typeof CrmPipelineStage)[keyof typeof CrmPipelineStage]

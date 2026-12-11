@@ -32,6 +32,11 @@ import {
 import { CHANNEL_TYPE_LABELS } from "@/lib/crm/channels";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
+import {
+  APPOINTMENT_STATUS_LABELS,
+  appointmentStatusTone,
+  meetingTypeLabel,
+} from "@/lib/crm/appointment-meta";
 import { Surface } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { DetailHeroAmount } from "@/components/ui/detail-hero-amount";
@@ -227,6 +232,23 @@ export default async function CommercialClientDetailPage({
   const canEdit = hasPermission(user, "com.clients.manage");
   const canDelete = hasPermission(user, "com.clients.delete");
   const canCreateQuote = hasPermission(user, "com.devis.create");
+  const canLogAppointment = hasPermission(user, "crm.activity.log");
+
+  const clientAppointments = await prisma.crmAppointment.findMany({
+    where: {
+      OR: [
+        { clientId: client.id },
+        ...(client.sourceOpportunityId
+          ? [{ opportunityId: client.sourceOpportunityId }]
+          : []),
+      ],
+    },
+    orderBy: { startsAt: "desc" },
+    take: 10,
+    include: {
+      assignee: { select: { firstName: true, lastName: true } },
+    },
+  });
   const canReassignOwner = canEdit;
   const canManageContracts = hasPermission(user, "com.contrats.manage");
 
@@ -974,6 +996,85 @@ export default async function CommercialClientDetailPage({
           </Section>
         </div>
       </div>
+
+      <Section
+        title="Rendez-vous"
+        action={
+          canLogAppointment ? (
+            <Link
+              href={`/crm/rdv/nouveau?clientId=${client.id}`}
+              className="inline-flex h-8 items-center rounded-lg bg-msk-blue px-3 text-xs font-medium text-white transition hover:bg-msk-blue/90"
+            >
+              Planifier un RDV
+            </Link>
+          ) : undefined
+        }
+      >
+        {clientAppointments.length === 0 ? (
+          <p className="text-sm text-msk-ink/45">
+            Aucun rendez-vous planifié pour ce client.
+          </p>
+        ) : (
+          <ul className="divide-y divide-msk-ink/6">
+            {clientAppointments.map((a) => {
+              const typeLabel = meetingTypeLabel(a.meetingType);
+              const isOverdue =
+                a.status === "SCHEDULED" && a.startsAt < new Date();
+              const preview =
+                a.status !== "SCHEDULED" ? a.outcomeNote : a.notes;
+              return (
+                <li
+                  key={a.id}
+                  className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/crm/rdv/${a.id}`}
+                        className="font-medium text-msk-ink hover:text-msk-blue hover:underline"
+                      >
+                        {a.title}
+                      </Link>
+                      <Badge tone={appointmentStatusTone(a.status, isOverdue)}>
+                        {isOverdue
+                          ? "En retard"
+                          : APPOINTMENT_STATUS_LABELS[a.status]}
+                      </Badge>
+                      {typeLabel ? (
+                        <Badge tone="muted">{typeLabel}</Badge>
+                      ) : null}
+                    </div>
+                    <p className="text-xs text-msk-ink/60">
+                      <span className="tabular-nums">
+                        {a.startsAt.toLocaleString("fr-FR", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                      {a.location ? ` · ${a.location}` : ""} ·{" "}
+                      {a.assignee.firstName} {a.assignee.lastName}
+                    </p>
+                    {preview ? (
+                      <p className="line-clamp-2 text-xs text-msk-ink/55">
+                        {preview}
+                      </p>
+                    ) : null}
+                  </div>
+                  <Link
+                    href={`/crm/rdv/${a.id}`}
+                    className="shrink-0 text-xs font-medium text-msk-blue hover:underline"
+                  >
+                    Fiche RDV
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Section>
 
       <Section
         title="Historique"

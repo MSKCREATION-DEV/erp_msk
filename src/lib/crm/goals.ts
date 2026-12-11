@@ -17,16 +17,19 @@ import {
   type GoalProgressItem,
 } from "@/lib/crm/goals-meta";
 import {
+  applyRowsDetailForPeriod,
   applyRowsForPeriod,
   defaultsForGrain,
   resolveMetricTargetFromRows,
   sumEffectiveGoalTargets,
   type GoalRow,
+  type GoalTargetDetail,
 } from "@/lib/crm/goals-resolve";
 
-export type { GoalMetric, GoalProgressItem };
+export type { GoalMetric, GoalProgressItem, GoalTargetDetail };
 export { DEFAULT_GOALS, GOAL_LABELS, GOAL_METRICS };
 export {
+  resolveMetricTargetDetailFromRows,
   resolveMetricTargetFromRows,
   sumEffectiveGoalTargets,
 } from "@/lib/crm/goals-resolve";
@@ -64,6 +67,16 @@ export async function loadTeamGoalsForPeriod(
   return applyRowsForPeriod(rows, gs.grain, gs.periodStart);
 }
 
+/** Cibles TEAM + source (exact / reconduit / défaut) pour la période affichée. */
+export async function loadTeamGoalsDetailForPeriod(
+  period: CrmPeriodScope,
+): Promise<Record<GoalMetric, GoalTargetDetail>> {
+  const gs = grainAndStart(period);
+  if (!gs) return applyRowsDetailForPeriod([], "WEEK", period.from);
+  const rows = await loadGoalRows();
+  return applyRowsDetailForPeriod(rows, gs.grain, gs.periodStart);
+}
+
 /** Charge la somme des objectifs effectifs pour une liste d’userIds. */
 export async function loadSummedOperationalGoalsForPeriod(
   userIds: string[],
@@ -97,6 +110,17 @@ export async function resolveGoalsForPeriod(
   if (!gs) return defaultsForGrain("WEEK");
   const rows = await loadGoalRows([userId]);
   return applyRowsForPeriod(rows, gs.grain, gs.periodStart, userId);
+}
+
+/** Cible effective USER > TEAM > défaut + source pour une période. */
+export async function resolveGoalsDetailForPeriod(
+  userId: string,
+  period: CrmPeriodScope,
+): Promise<Record<GoalMetric, GoalTargetDetail>> {
+  const gs = grainAndStart(period);
+  if (!gs) return applyRowsDetailForPeriod([], "WEEK", period.from, userId);
+  const rows = await loadGoalRows([userId]);
+  return applyRowsDetailForPeriod(rows, gs.grain, gs.periodStart, userId);
 }
 
 /** @deprecated Prefer resolveGoalsForPeriod */

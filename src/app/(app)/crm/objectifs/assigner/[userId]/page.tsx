@@ -4,7 +4,11 @@ import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/rbac/resolve";
 import { listCommercialRoster } from "@/lib/crm/team";
-import { resolveGoalsForPeriod } from "@/lib/crm/goals";
+import {
+  GOAL_METRICS,
+  resolveGoalsDetailForPeriod,
+  type GoalMetric,
+} from "@/lib/crm/goals";
 import {
   assignFormDefaults,
   defaultAssignPeriod,
@@ -52,7 +56,28 @@ export default async function ObjectifsAssignerCollabPage({
   const focus = members.find((m) => m.id === userId);
   if (!focus) notFound();
 
-  const collabGoals = await resolveGoalsForPeriod(focus.id, period);
+  const collabDetails = await resolveGoalsDetailForPeriod(focus.id, period);
+  const collabGoals = {} as Record<GoalMetric, number>;
+  let latestInherited: Date | null = null;
+  for (const m of GOAL_METRICS) {
+    collabGoals[m] = collabDetails[m].target;
+    const src = collabDetails[m].source;
+    if (
+      (src === "inherited" || src === "team_inherited") &&
+      collabDetails[m].fromPeriodStart &&
+      (!latestInherited || collabDetails[m].fromPeriodStart > latestInherited)
+    ) {
+      latestInherited = collabDetails[m].fromPeriodStart;
+    }
+  }
+  const inheritedFromLabel = latestInherited
+    ? latestInherited.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : null;
 
   return (
     <PageShell>
@@ -96,6 +121,7 @@ export default async function ObjectifsAssignerCollabPage({
             weeks={weeks}
             cancelHref={`/crm/objectifs/${focus.id}`}
             submitLabel={`Enregistrer pour ${focus.firstName}`}
+            inheritedFromLabel={inheritedFromLabel}
           />
         </div>
       </Surface>

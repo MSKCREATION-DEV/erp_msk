@@ -80,7 +80,7 @@ export function EquipeCollabCard({
               Compte {statusLabel.toLowerCase()} — plus d’activité
               opérationnelle.
               {associatedOpen > 0
-                ? ` ${associatedOpen} prospect${associatedOpen > 1 ? "s" : ""} encore associé${associatedOpen > 1 ? "s" : ""} (hors Client / Perdu).`
+                ? ` ${associatedOpen} prospect${associatedOpen > 1 ? "s" : ""} encore associé${associatedOpen > 1 ? "s" : ""} (hors Client / Perdu / Clôturé).`
                 : " Aucun prospect ouvert encore associé."}
             </p>
           </div>
@@ -166,7 +166,7 @@ export function EquipeCollabCard({
             <KpiRadial
               label="Prospects actifs"
               value={total}
-              hint="hors Client / Perdu"
+              hint="hors Client / Perdu / Clôturé"
             />
             <KpiRadial
               label="Statut Intéressé"
@@ -210,7 +210,9 @@ export function EquipeCollabCard({
                         ? "coral"
                         : s === "GAGNE"
                           ? "success"
-                          : "muted"
+                          : s === "CLOTURE"
+                            ? "ink"
+                            : "muted"
                     }
                     className="transition hover:ring-2 hover:ring-msk-blue/20"
                   >

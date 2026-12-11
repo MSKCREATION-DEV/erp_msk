@@ -87,7 +87,7 @@ export function ActivityJournalActions({
     void run(async () => {
       const res = await deleteActivityAction(fd);
       if (failAction(res, setError, "Échec")) return;
-      reportActionSuccess("Activité enregistrée.");
+      reportActionSuccess("Activité supprimée.");
       setDeleteOpen(false);
       router.refresh();
     });

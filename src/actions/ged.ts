@@ -162,7 +162,8 @@ export async function getDocumentDownloadUrlAction(
   const actor = await requireUser();
   if (
     !hasPermission(actor, "ged.browse") &&
-    !hasPermission(actor, "ged.view_scoped")
+    !hasPermission(actor, "ged.view_scoped") &&
+    !hasPermission(actor, "crm.access")
   ) {
     return { ok: false, error: "Permission refusée" };
   }

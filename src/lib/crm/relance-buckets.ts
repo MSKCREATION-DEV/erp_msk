@@ -22,6 +22,34 @@ export function startOfLocalDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+/**
+ * Parse une date de relance (`YYYY-MM-DD` depuis `<input type="date">` ou ISO)
+ * en midi UTC (`YYYY-MM-DDT12:00:00.000Z`) pour éviter tout décalage de fuseau
+ * horaire (minuit UTC) et toute comparaison erronée avec `startOfLocalDay(now)`.
+ */
+export function parseFollowUpDate(raw: string | null | undefined): Date | null {
+  const s = (raw ?? "").trim();
+  if (!s) return null;
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (ymd) {
+    const year = Number(ymd[1]);
+    const month = Number(ymd[2]);
+    const day = Number(ymd[3]);
+    const d = new Date(Date.UTC(year, month - 1, day, 12, 0, 0, 0));
+    if (
+      Number.isNaN(d.getTime()) ||
+      d.getUTCFullYear() !== year ||
+      d.getUTCMonth() !== month - 1 ||
+      d.getUTCDate() !== day
+    ) {
+      return null;
+    }
+    return d;
+  }
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function endOfLocalDay(d: Date): Date {
   return new Date(
     d.getFullYear(),

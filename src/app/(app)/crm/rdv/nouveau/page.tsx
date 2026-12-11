@@ -3,10 +3,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/rbac/resolve";
 import { prisma } from "@/lib/prisma";
-import {
-  canMutateCrmDeal,
-  canReassignCrmDeal,
-} from "@/lib/crm/scope";
+import { canMutateCrmDeal, canReassignCrmDeal } from "@/lib/crm/scope";
 import { OPEN_PIPELINE_STAGES, STAGE_LABELS } from "@/lib/crm/labels";
 import { normalizeUiStage } from "@/lib/crm/guide-rules";
 import { formatContactLabel } from "@/lib/crm/contact-label";
@@ -28,6 +25,7 @@ export default async function CrmRdvNouveauPage({
   const sp = await searchParams;
   const opportunityId =
     typeof sp.opportunityId === "string" ? sp.opportunityId : "";
+  const clientId = typeof sp.clientId === "string" ? sp.clientId : "";
 
   let opportunityLabel: string | undefined;
   if (opportunityId) {
@@ -44,8 +42,20 @@ export default async function CrmRdvNouveauPage({
     opportunityLabel = deal.organization.name;
   }
 
+  let clientLabel: string | undefined;
+  if (clientId) {
+    const client = await prisma.comClient.findUnique({
+      where: { id: clientId },
+      select: { id: true, name: true, ownerId: true },
+    });
+    if (!client || !canMutateCrmDeal(user, client.ownerId)) {
+      redirect("/crm/rdv");
+    }
+    clientLabel = client.name;
+  }
+
   let prospects: ProspectSelectRow[] = [];
-  if (!opportunityId) {
+  if (!opportunityId && !clientId) {
     const canSeeAll =
       user.isSuperAdmin ||
       canReassignCrmDeal(user) ||
@@ -99,9 +109,21 @@ export default async function CrmRdvNouveauPage({
     <PageShell>
       <PageHeader
         title="Nouveau RDV"
-        description="Planifiez un rendez-vous lié à un prospect."
-        backHref="/crm/rdv"
-        backLabel="Retour RDV"
+        description="Planifiez un rendez-vous lié à un prospect ou un client."
+        backHref={
+          clientId
+            ? `/commercial/clients/${clientId}`
+            : opportunityId
+              ? `/crm/prospects/${opportunityId}`
+              : "/crm/rdv"
+        }
+        backLabel={
+          clientId
+            ? "Retour Client"
+            : opportunityId
+              ? "Retour Prospect"
+              : "Retour RDV"
+        }
         breadcrumbs={[
           { label: "Commercial", href: "/commercial" },
           { label: "RDV", href: "/crm/rdv" },
@@ -111,7 +133,16 @@ export default async function CrmRdvNouveauPage({
       <AppointmentForm
         opportunityId={opportunityId || undefined}
         opportunityLabel={opportunityLabel}
+        clientId={clientId || undefined}
+        clientLabel={clientLabel}
         prospects={prospects}
+        cancelHref={
+          clientId
+            ? `/commercial/clients/${clientId}`
+            : opportunityId
+              ? `/crm/prospects/${opportunityId}`
+              : "/crm/rdv"
+        }
       />
     </PageShell>
   );

@@ -29,6 +29,7 @@ export const STAGE_LABELS: Record<CrmPipelineStage, string> = {
   NEGOCIATION: "Devis envoyé",
   GAGNE: "Client",
   PERDU: "Perdu",
+  CLOTURE: "Clôturé",
 };
 
 /** Aide courte (picker statut + fiche) — LOT-I. */
@@ -41,9 +42,10 @@ export const STAGE_HINTS: Partial<Record<CrmPipelineStage, string>> = {
   DEVIS_ENVOYE: "Proposition déjà envoyée — suivi de réponse.",
   GAGNE: "Devenu client MSK.",
   PERDU: "Prospect clos sans signature.",
+  CLOTURE: "Dossier clôturé sans suite (ni client, ni perdu) — note obligatoire.",
 };
 
-/** Ordre UI métier (7 statuts LISTES — sans Négociation). */
+/** Ordre UI métier (8 statuts LISTES — sans Négociation). */
 export const STAGE_ORDER: CrmPipelineStage[] = [
   "NOUVEAU",
   "CONTACTE",
@@ -52,6 +54,7 @@ export const STAGE_ORDER: CrmPipelineStage[] = [
   "DEVIS_ENVOYE",
   "GAGNE",
   "PERDU",
+  "CLOTURE",
 ];
 
 /**
@@ -75,9 +78,10 @@ export const STAGE_COLORS: Record<CrmPipelineStage, string> = {
   NEGOCIATION: "#C27803",
   GAGNE: "#0D1330",
   PERDU: "#FF5A3C",
+  CLOTURE: "#64748B",
 };
 
-/** Prospects encore ouverts (hors Client / Perdu). */
+/** Prospects encore ouverts (hors Client / Perdu / Clôturé). */
 export const OPEN_PIPELINE_STAGES: CrmPipelineStage[] = [
   "NOUVEAU",
   "CONTACTE",
@@ -153,6 +157,7 @@ export function mapExcelStatus(raw: string): CrmPipelineStage {
     .trim();
   if (s.includes("CLIENT") || s.includes("GAGNE")) return "GAGNE";
   if (s.includes("PERDU")) return "PERDU";
+  if (s.includes("CLOTUR")) return "CLOTURE";
   if (s.includes("DEVIS")) return "DEVIS_ENVOYE";
   if (s.includes("INTERESS")) return "INTERESSE";
   if (

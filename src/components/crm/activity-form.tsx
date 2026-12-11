@@ -73,7 +73,6 @@ export function ActivityForm({
       reportActionSuccess("Enregistré.");
       form.reset();
       setType("APPEL");
-      reportActionSuccess("Enregistré.");
 
       onSuccess?.();
       router.refresh();

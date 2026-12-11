@@ -72,27 +72,14 @@ export async function computePeriodStats(
           type: { in: ["APPEL", "WHATSAPP", "INSTAGRAM", "LINKEDIN", "EMAIL"] },
         },
       }),
-    async () => {
-      const [legacyRdv, apptDone] = await runSeries([
-        () =>
-          prisma.crmActivity.count({
-            where: {
-              ...oppOwner,
-              ...occurred,
-              type: "RDV",
-            },
-          }),
-        () =>
-          prisma.crmAppointment.count({
-            where: {
-              ...assigneeIn,
-              status: "DONE",
-              completedAt: { gte: from, lte: to },
-            },
-          }),
-      ]);
-      return legacyRdv + apptDone;
-    },
+    () =>
+      prisma.crmAppointment.count({
+        where: {
+          ...assigneeIn,
+          status: "DONE",
+          completedAt: { gte: from, lte: to },
+        },
+      }),
     () =>
       prisma.crmTask.count({
         where: {

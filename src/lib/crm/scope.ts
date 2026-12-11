@@ -102,7 +102,7 @@ export function canReassignCrmDeal(actor: SessionUser): boolean {
  * `CrmActivity`, ou directement sur `CrmOpportunityWhereInput`.
  */
 export const OPEN_PROSPECT_OPPORTUNITY_FILTER: Prisma.CrmOpportunityWhereInput = {
-  stage: { not: "GAGNE" },
+  stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] },
   comClients: { none: {} },
 };
 

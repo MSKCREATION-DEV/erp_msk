@@ -12,7 +12,7 @@ export type SyncFollowUpInput = {
   followUpAt: Date | null;
   /** Tâche à clôturer DONE avant sync (ex. Traiter). */
   completeTaskId?: string | null;
-  /** Statut des OPEN supersédées (défaut DONE). */
+  /** Statut des OPEN supersédées (défaut CANCELLED pour ne pas fausser followUpsDone). */
   closeAs?: "DONE" | "CANCELLED";
   now?: Date;
 };
@@ -40,7 +40,7 @@ export function planSyncFollowUpTasks(
   openTasks: { id: string }[],
   input: SyncFollowUpInput,
 ): SyncFollowUpPlan {
-  const closeAs = input.closeAs ?? "DONE";
+  const closeAs = input.closeAs ?? "CANCELLED";
   const completeIds: string[] = [];
   if (
     input.completeTaskId &&

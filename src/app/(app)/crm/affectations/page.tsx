@@ -72,7 +72,9 @@ const RECENT_SORT = {
 
 export const metadata: Metadata = { title: "Affectations" };
 
-const OPEN_STAGES = STAGE_ORDER.filter((s) => s !== "GAGNE");
+const OPEN_STAGES = STAGE_ORDER.filter(
+  (s) => s !== "GAGNE" && s !== "PERDU" && s !== "CLOTURE",
+);
 
 const STATUS_LABEL: Record<string, string> = {
   PENDING: "En attente",

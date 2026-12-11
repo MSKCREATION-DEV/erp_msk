@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import {
   classifyRelanceDue,
   dueAtWhereForBucket,
+  parseFollowUpDate,
   partitionRelanceDue,
+  startOfLocalDay,
   summarizeRelanceDueBuckets,
 } from "./relance-buckets";
 
@@ -129,6 +131,26 @@ const now = new Date(2026, 9, 22, 15, 0, 0, 0);
     );
     assert.equal(hits[0], classifyRelanceDue(dueAt, now));
   }
+}
+
+{
+  /** parseFollowUpDate : YYYY-MM-DD → midi UTC, jamais en retard le jour même. */
+  const parsed = parseFollowUpDate("2026-10-22");
+  assert.ok(parsed);
+  assert.equal(parsed.toISOString(), "2026-10-22T12:00:00.000Z");
+  assert.equal(parsed < startOfLocalDay(now), false);
+  assert.equal(classifyRelanceDue(parsed, now), "today");
+
+  const yesterday = parseFollowUpDate("2026-10-21");
+  assert.ok(yesterday);
+  assert.equal(yesterday < startOfLocalDay(now), true);
+  assert.equal(classifyRelanceDue(yesterday, now), "overdue");
+
+  assert.equal(parseFollowUpDate(""), null);
+  assert.equal(parseFollowUpDate("   "), null);
+  assert.equal(parseFollowUpDate(null), null);
+  assert.equal(parseFollowUpDate("2026-02-30"), null);
+  assert.equal(parseFollowUpDate("not-a-date"), null);
 }
 
 console.log("relance-buckets.test.ts OK");

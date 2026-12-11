@@ -31,13 +31,26 @@ const base = {
   assert.equal(planReuseOpenTaskId(open, null), "t1");
 }
 
-// Plusieurs OPEN → reuse première, close les autres
+// Plusieurs OPEN → reuse première, close les autres en CANCELLED (jamais DONE par défaut)
 {
   const open = [{ id: "t1" }, { id: "t2" }, { id: "t3" }];
   const plan = planSyncFollowUpTasks(open, base);
   assert.deepEqual(plan.closeOtherIds, ["t2", "t3"]);
+  assert.equal(plan.closeAs, "CANCELLED");
   assert.equal(plan.create, null);
   assert.equal(planReuseOpenTaskId(open, null), "t1");
+}
+
+// Date modifiée suit bien la nouvelle valeur sur create
+{
+  const nextDate = new Date("2026-11-15T12:00:00.000Z");
+  const plan = planSyncFollowUpTasks([], {
+    ...base,
+    nextAction: "Relance devis",
+    followUpAt: nextDate,
+  });
+  assert.equal(plan.create?.dueAt.toISOString(), "2026-11-15T12:00:00.000Z");
+  assert.equal(plan.create?.title, "Relance devis");
 }
 
 // completeTaskId + nouvelle date → complete t1, reuse t2

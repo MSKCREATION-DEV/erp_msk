@@ -24,9 +24,17 @@ export const CONTACT_COMMENT_MIN_LEN = 10;
 /** Longueur min. du commentaire obligatoire au passage Perdu. */
 export const LOSS_NOTE_MIN_LEN = CONTACT_COMMENT_MIN_LEN;
 
+/** Longueur min. de la note explicative obligatoire au passage Clôturé. */
+export const CLOSE_NOTE_MIN_LEN = 10;
+
 /** Stages où une date de relance est obligatoire. */
 export function followUpRequiredForStage(stage: CrmPipelineStage): boolean {
-  return stage !== "GAGNE" && stage !== "PERDU" && stage !== "NOUVEAU";
+  return (
+    stage !== "GAGNE" &&
+    stage !== "PERDU" &&
+    stage !== "CLOTURE" &&
+    stage !== "NOUVEAU"
+  );
 }
 
 export function normalizeUiStage(stage: CrmPipelineStage): CrmPipelineStage {
@@ -36,12 +44,13 @@ export function normalizeUiStage(stage: CrmPipelineStage): CrmPipelineStage {
 /**
  * « Transformer en client » — accessible dès n’importe quel statut ouvert.
  * Cas terrain : connaissance / recommandation qui décide de signer sans passer
- * par Intéressé ni relance. Seul Perdu est exclu (dossier clos).
+ * par Intéressé ni relance. Perdu et Clôturé sont exclus (dossiers clos).
  */
 export function canTransformProspectToClient(
   stage: CrmPipelineStage,
 ): boolean {
-  return normalizeUiStage(stage) !== "PERDU";
+  const ui = normalizeUiStage(stage);
+  return ui !== "PERDU" && ui !== "CLOTURE";
 }
 
 /** Transition *vers* Contacté (pas si déjà Contacté). */

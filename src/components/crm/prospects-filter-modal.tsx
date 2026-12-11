@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
+  Archive,
   Check,
   FileText,
   MessageCircle,
@@ -47,6 +48,7 @@ const STAGE_ICONS: Record<
   NEGOCIATION: FileText,
   GAGNE: UserPlus,
   PERDU: XCircle,
+  CLOTURE: Archive,
 };
 
 function spRecord(sp: URLSearchParams): Record<string, string | undefined> {

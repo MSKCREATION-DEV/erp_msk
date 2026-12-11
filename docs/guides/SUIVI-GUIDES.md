@@ -13,7 +13,7 @@ Branche de travail : `dev`.
 | Route app | `/guides` |
 | Contenu source | `src/lib/guides/` (TypeScript typé + Zod) |
 | Manuels techniques | `docs/manuels/` (référence éditoriale) |
-| Dernière mise à jour | 2026-12-10 (Fiches prospect/client : actions rapides icônes dans le bandeau hero) |
+| Dernière mise à jour | 2026-12-11 (CRM : objectifs carry-over, statut `CLOTURE`, relances, RDV complets, dépôt Offre & Devis GED) |
 
 ### Légende statuts documentaires
 
@@ -103,7 +103,7 @@ Packs : Collaborateur, Commercial, Admin CRM, Admin RH, Comptable, Admin Compta,
 | `iam-inviter-utilisateur` | Inviter un collaborateur | administration | `validated` | manuel 01 + routes admin |
 | `ged-comprendre-acces` | Comprendre son accès GED | ged | `validated` | manuel 02 + permissions |
 | `crm-creer-prospect` | Créer un prospect | commercial | `to_validate` | live doublons 3 car. + ack contact — revalider UI ; réseaux handle→URL |
-| `crm-suivre-relancer` | Suivre et relancer un prospect | commercial | `outdated` | CRUD relances + RDV + Perdu sans min 3× — à réécrire ; fiche Suivi enrichi 2026-11-16 |
+| `crm-suivre-relancer` | Suivre et relancer un prospect | commercial | `outdated` | CRUD relances + synchro relances/card `/crm` + statut `CLOTURE` + RDV complets (`/crm/rdv/[id]`, En retard, édition/report, liaisons) + dépôt Offre & Devis GED — à réécrire |
 | `crm-transformer-client` | Transformer un prospect en client | commercial | `outdated` | + hard-delete Direction (`crm.prospect.delete` / `com.clients.delete`) — à documenter |
 | `com-hub-naviguer` | Naviguer dans le hub Commercial | commercial | `outdated` | Rapport semaine : grille 4 KPI période + liens liste ; hub/cartes — revalider captures et libellés |
 | `com-clients-equipe-historique` | Clients COM : équipe, filtres, historique | commercial | `draft` | liste/fiche + URL `owners=` — parcours à valider humain |
@@ -196,6 +196,16 @@ créer · consulter · suivre · transformer · demander · dépanner — à ét
 ---
 
 ## 8. Changelog
+
+### 2026-12-11 — CRM : 5 lots (objectifs carry-over, statut `CLOTURE`, relances, RDV complets, Offre & Devis GED)
+
+| | |
+|---|---|
+| Quoi | Livraison de 5 lots CRM : (1) Reconduction automatique (*carry-over*) des objectifs commerciaux d’une période sur l’autre ; (2) Nouveau statut prospect `CLOTURE` avec note obligatoire (migration `20261211120000_add_crm_stage_cloture`) ; (3) Refonte de la synchronisation des relances (`sync-follow-up-tasks`) et simplification de la card `/crm` « Relances » ; (4) Système RDV complet : correction triple comptage, onglet « En retard », fiche détail `/crm/rdv/[id]`, édition/report, liaisons Prospect & Client (migration `20261211130000_crm_appointments_full`) ; (5) Fiche prospect : 2 compartiments Offre & Devis avec dépôt GED + synchro statut, et retrait temporaire du CTA « Créer un devis ». |
+| Pourquoi | Fiabiliser le suivi terrain CRM (objectifs, relances, RDV), permettre la clôture tracée des dossiers et centraliser les offres/devis PDF en GED depuis la fiche prospect. |
+| Fichiers | `prisma/schema.prisma`, `prisma/migrations/20261211120000_add_crm_stage_cloture/`, `prisma/migrations/20261211130000_crm_appointments_full/`, `src/actions/{crm,appointments,ged,crm-prospect-docs}.ts`, `src/app/(app)/crm/**`, `src/app/(app)/commercial/**`, `src/components/crm/**`, `src/lib/crm/**`, `src/lib/ged/scope.ts`, ce suivi |
+| Statut doc | Guides CRM (`crm-suivre-relancer`, `crm-transformer-client`, `com-hub-naviguer`) → **`outdated`** ; `crm-creer-prospect` → **`to_validate`** (à revoir / mettre à jour) |
+| Routes | `/crm` · `/crm/prospects` · `/crm/prospects/[id]` · `/crm/relances` · `/crm/rdv` · `/crm/rdv/[id]` · `/crm/rdv/nouveau` · `/crm/objectifs/assigner` · `/commercial/clients/[id]` |
 
 ### 2026-12-10 — Responsive `@container` : fiches détail, barres d’actions, bandeaux hero
 

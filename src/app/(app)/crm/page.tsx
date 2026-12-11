@@ -30,6 +30,7 @@ import {
   prospectsStagesHref,
 } from "@/lib/crm/labels";
 import { openProspectTaskWhere } from "@/lib/crm/scope";
+import { startOfLocalDay } from "@/lib/crm/relance-buckets";
 import {
   buildGoalProgress,
   loadSummedOperationalGoalsForPeriod,
@@ -179,11 +180,12 @@ export default async function CrmDashboardPage({
         },
       })
     : 0;
+  const sod = startOfLocalDay(new Date());
   const overdue = showStocks
     ? await prisma.crmTask.count({
         where: {
           status: CrmTaskStatus.OPEN,
-          dueAt: { lt: new Date() },
+          dueAt: { lt: sod },
           ...openProspectTaskWhere(),
           ...assigneeWhere,
         },
@@ -206,7 +208,7 @@ export default async function CrmDashboardPage({
   let montantEnCours = 0;
   for (const g of stageGroups) {
     const st = normalizeUiStage(g.stage);
-    if (st !== "GAGNE" && st !== "PERDU") {
+    if (st !== "GAGNE" && st !== "PERDU" && st !== "CLOTURE") {
       openDealsCount += g._count._all;
       montantEnCours += Number(g._sum.budgetXof ?? 0);
     }
@@ -250,9 +252,9 @@ export default async function CrmDashboardPage({
     ? await prisma.crmOpportunity.findMany({
         where: {
           ...ownerWhere,
-          stage: { notIn: ["GAGNE", "PERDU"] },
+          stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] },
           OR: [
-            { followUpAt: { lt: new Date() } },
+            { followUpAt: { lt: sod } },
             { stage: { in: ["INTERESSE", "NOUVEAU"] } },
           ],
         },
@@ -295,7 +297,7 @@ export default async function CrmDashboardPage({
     (!ownerScope.canFilterOwners || focusOwner === user.id);
   const sharedOpenTotal = showProspectsDual
     ? await prisma.crmOpportunity.count({
-        where: { stage: { notIn: ["GAGNE", "PERDU"] } },
+        where: { stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] } },
       })
     : null;
 
@@ -536,8 +538,8 @@ export default async function CrmDashboardPage({
               }
               description={
                 showProspectsDual
-                  ? "Total partagé vs prospects que je suis (hors Client / Perdu) — clic = mes prospects."
-                  : "Prospects non clos (hors Client / Perdu) — stock à date."
+                  ? "Total partagé vs prospects que je suis (hors Client / Perdu / Clôturé) — clic = mes prospects."
+                  : "Prospects non clos (hors Client / Perdu / Clôturé) — stock à date."
               }
               footer={
                 showProspectsDual && sharedOpenTotal != null ? (
@@ -594,8 +596,8 @@ export default async function CrmDashboardPage({
               href={stockHref("/crm/relances")}
               icon={Bell}
               tone="coral"
-              title="Relances ouvertes"
-              description="Tâches de relance encore ouvertes — échéance à venir ou dépassée."
+              title="Relances"
+              description="Relances à venir ou en retard."
               footer={
                 <div className="flex w-full items-end justify-end gap-1.5 sm:gap-2">
                   <HubMiniRadial

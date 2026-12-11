@@ -126,6 +126,7 @@ async function createOneRowNested(
           wonAt: null,
           lostAt: stage === "PERDU" ? new Date() : null,
           lossReason: stage === "PERDU" ? CrmLossReason.AUTRE : null,
+          closedAt: stage === "CLOTURE" ? new Date() : null,
           ownerId,
           createdById,
           ...(createdAt ? { createdAt } : {}),
@@ -174,7 +175,7 @@ async function createOneRowNested(
       }),
     );
   }
-  if (followUpAt && stage !== "PERDU") {
+  if (followUpAt && stage !== "PERDU" && stage !== "CLOTURE") {
     extras.push(
       prisma.crmTask.create({
         data: {

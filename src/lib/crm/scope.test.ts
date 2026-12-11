@@ -86,7 +86,7 @@ assert.equal(canReassignCrmDeal(direction), true);
  * deal lié (rares, standalone) restent visibles.
  */
 assert.deepEqual(OPEN_PROSPECT_OPPORTUNITY_FILTER, {
-  stage: { not: "GAGNE" },
+  stage: { notIn: ["GAGNE", "PERDU", "CLOTURE"] },
   comClients: { none: {} },
 });
 assert.deepEqual(openProspectTaskWhere(), {

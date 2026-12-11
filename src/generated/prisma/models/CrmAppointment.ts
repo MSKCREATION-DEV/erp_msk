@@ -27,11 +27,14 @@ export type AggregateCrmAppointment = {
 export type CrmAppointmentMinAggregateOutputType = {
   id: string | null
   opportunityId: string | null
+  clientId: string | null
   title: string | null
+  meetingType: string | null
   startsAt: Date | null
   endsAt: Date | null
   location: string | null
   notes: string | null
+  outcomeNote: string | null
   status: $Enums.CrmAppointmentStatus | null
   assigneeId: string | null
   createdById: string | null
@@ -43,11 +46,14 @@ export type CrmAppointmentMinAggregateOutputType = {
 export type CrmAppointmentMaxAggregateOutputType = {
   id: string | null
   opportunityId: string | null
+  clientId: string | null
   title: string | null
+  meetingType: string | null
   startsAt: Date | null
   endsAt: Date | null
   location: string | null
   notes: string | null
+  outcomeNote: string | null
   status: $Enums.CrmAppointmentStatus | null
   assigneeId: string | null
   createdById: string | null
@@ -59,11 +65,14 @@ export type CrmAppointmentMaxAggregateOutputType = {
 export type CrmAppointmentCountAggregateOutputType = {
   id: number
   opportunityId: number
+  clientId: number
   title: number
+  meetingType: number
   startsAt: number
   endsAt: number
   location: number
   notes: number
+  outcomeNote: number
   status: number
   assigneeId: number
   createdById: number
@@ -77,11 +86,14 @@ export type CrmAppointmentCountAggregateOutputType = {
 export type CrmAppointmentMinAggregateInputType = {
   id?: true
   opportunityId?: true
+  clientId?: true
   title?: true
+  meetingType?: true
   startsAt?: true
   endsAt?: true
   location?: true
   notes?: true
+  outcomeNote?: true
   status?: true
   assigneeId?: true
   createdById?: true
@@ -93,11 +105,14 @@ export type CrmAppointmentMinAggregateInputType = {
 export type CrmAppointmentMaxAggregateInputType = {
   id?: true
   opportunityId?: true
+  clientId?: true
   title?: true
+  meetingType?: true
   startsAt?: true
   endsAt?: true
   location?: true
   notes?: true
+  outcomeNote?: true
   status?: true
   assigneeId?: true
   createdById?: true
@@ -109,11 +124,14 @@ export type CrmAppointmentMaxAggregateInputType = {
 export type CrmAppointmentCountAggregateInputType = {
   id?: true
   opportunityId?: true
+  clientId?: true
   title?: true
+  meetingType?: true
   startsAt?: true
   endsAt?: true
   location?: true
   notes?: true
+  outcomeNote?: true
   status?: true
   assigneeId?: true
   createdById?: true
@@ -197,12 +215,15 @@ export type CrmAppointmentGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 
 export type CrmAppointmentGroupByOutputType = {
   id: string
-  opportunityId: string
+  opportunityId: string | null
+  clientId: string | null
   title: string
+  meetingType: string | null
   startsAt: Date
   endsAt: Date | null
   location: string | null
   notes: string | null
+  outcomeNote: string | null
   status: $Enums.CrmAppointmentStatus
   assigneeId: string
   createdById: string
@@ -234,31 +255,38 @@ export type CrmAppointmentWhereInput = {
   OR?: Prisma.CrmAppointmentWhereInput[]
   NOT?: Prisma.CrmAppointmentWhereInput | Prisma.CrmAppointmentWhereInput[]
   id?: Prisma.StringFilter<"CrmAppointment"> | string
-  opportunityId?: Prisma.StringFilter<"CrmAppointment"> | string
+  opportunityId?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
+  clientId?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   title?: Prisma.StringFilter<"CrmAppointment"> | string
+  meetingType?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   startsAt?: Prisma.DateTimeFilter<"CrmAppointment"> | Date | string
   endsAt?: Prisma.DateTimeNullableFilter<"CrmAppointment"> | Date | string | null
   location?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   notes?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
+  outcomeNote?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   status?: Prisma.EnumCrmAppointmentStatusFilter<"CrmAppointment"> | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.UuidFilter<"CrmAppointment"> | string
   createdById?: Prisma.UuidFilter<"CrmAppointment"> | string
   completedAt?: Prisma.DateTimeNullableFilter<"CrmAppointment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CrmAppointment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CrmAppointment"> | Date | string
-  opportunity?: Prisma.XOR<Prisma.CrmOpportunityScalarRelationFilter, Prisma.CrmOpportunityWhereInput>
+  opportunity?: Prisma.XOR<Prisma.CrmOpportunityNullableScalarRelationFilter, Prisma.CrmOpportunityWhereInput> | null
+  client?: Prisma.XOR<Prisma.ComClientNullableScalarRelationFilter, Prisma.ComClientWhereInput> | null
   assignee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type CrmAppointmentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  opportunityId?: Prisma.SortOrder
+  opportunityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
+  meetingType?: Prisma.SortOrderInput | Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcomeNote?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -266,6 +294,7 @@ export type CrmAppointmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   opportunity?: Prisma.CrmOpportunityOrderByWithRelationInput
+  client?: Prisma.ComClientOrderByWithRelationInput
   assignee?: Prisma.UserOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
 }
@@ -275,31 +304,38 @@ export type CrmAppointmentWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CrmAppointmentWhereInput | Prisma.CrmAppointmentWhereInput[]
   OR?: Prisma.CrmAppointmentWhereInput[]
   NOT?: Prisma.CrmAppointmentWhereInput | Prisma.CrmAppointmentWhereInput[]
-  opportunityId?: Prisma.StringFilter<"CrmAppointment"> | string
+  opportunityId?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
+  clientId?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   title?: Prisma.StringFilter<"CrmAppointment"> | string
+  meetingType?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   startsAt?: Prisma.DateTimeFilter<"CrmAppointment"> | Date | string
   endsAt?: Prisma.DateTimeNullableFilter<"CrmAppointment"> | Date | string | null
   location?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   notes?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
+  outcomeNote?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   status?: Prisma.EnumCrmAppointmentStatusFilter<"CrmAppointment"> | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.UuidFilter<"CrmAppointment"> | string
   createdById?: Prisma.UuidFilter<"CrmAppointment"> | string
   completedAt?: Prisma.DateTimeNullableFilter<"CrmAppointment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CrmAppointment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CrmAppointment"> | Date | string
-  opportunity?: Prisma.XOR<Prisma.CrmOpportunityScalarRelationFilter, Prisma.CrmOpportunityWhereInput>
+  opportunity?: Prisma.XOR<Prisma.CrmOpportunityNullableScalarRelationFilter, Prisma.CrmOpportunityWhereInput> | null
+  client?: Prisma.XOR<Prisma.ComClientNullableScalarRelationFilter, Prisma.ComClientWhereInput> | null
   assignee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
 export type CrmAppointmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  opportunityId?: Prisma.SortOrder
+  opportunityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
+  meetingType?: Prisma.SortOrderInput | Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcomeNote?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -316,12 +352,15 @@ export type CrmAppointmentScalarWhereWithAggregatesInput = {
   OR?: Prisma.CrmAppointmentScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CrmAppointmentScalarWhereWithAggregatesInput | Prisma.CrmAppointmentScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"CrmAppointment"> | string
-  opportunityId?: Prisma.StringWithAggregatesFilter<"CrmAppointment"> | string
+  opportunityId?: Prisma.StringNullableWithAggregatesFilter<"CrmAppointment"> | string | null
+  clientId?: Prisma.StringNullableWithAggregatesFilter<"CrmAppointment"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"CrmAppointment"> | string
+  meetingType?: Prisma.StringNullableWithAggregatesFilter<"CrmAppointment"> | string | null
   startsAt?: Prisma.DateTimeWithAggregatesFilter<"CrmAppointment"> | Date | string
   endsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CrmAppointment"> | Date | string | null
   location?: Prisma.StringNullableWithAggregatesFilter<"CrmAppointment"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"CrmAppointment"> | string | null
+  outcomeNote?: Prisma.StringNullableWithAggregatesFilter<"CrmAppointment"> | string | null
   status?: Prisma.EnumCrmAppointmentStatusWithAggregatesFilter<"CrmAppointment"> | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.UuidWithAggregatesFilter<"CrmAppointment"> | string
   createdById?: Prisma.UuidWithAggregatesFilter<"CrmAppointment"> | string
@@ -333,27 +372,33 @@ export type CrmAppointmentScalarWhereWithAggregatesInput = {
 export type CrmAppointmentCreateInput = {
   id?: string
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  opportunity: Prisma.CrmOpportunityCreateNestedOneWithoutAppointmentsInput
+  opportunity?: Prisma.CrmOpportunityCreateNestedOneWithoutAppointmentsInput
+  client?: Prisma.ComClientCreateNestedOneWithoutCrmAppointmentsInput
   assignee: Prisma.UserCreateNestedOneWithoutCrmAppointmentsAssignedInput
   createdBy: Prisma.UserCreateNestedOneWithoutCrmAppointmentsCreatedInput
 }
 
 export type CrmAppointmentUncheckedCreateInput = {
   id?: string
-  opportunityId: string
+  opportunityId?: string | null
+  clientId?: string | null
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   assigneeId: string
   createdById: string
@@ -365,27 +410,33 @@ export type CrmAppointmentUncheckedCreateInput = {
 export type CrmAppointmentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  opportunity?: Prisma.CrmOpportunityUpdateOneRequiredWithoutAppointmentsNestedInput
+  opportunity?: Prisma.CrmOpportunityUpdateOneWithoutAppointmentsNestedInput
+  client?: Prisma.ComClientUpdateOneWithoutCrmAppointmentsNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsAssignedNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsCreatedNestedInput
 }
 
 export type CrmAppointmentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  opportunityId?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -396,12 +447,15 @@ export type CrmAppointmentUncheckedUpdateInput = {
 
 export type CrmAppointmentCreateManyInput = {
   id?: string
-  opportunityId: string
+  opportunityId?: string | null
+  clientId?: string | null
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   assigneeId: string
   createdById: string
@@ -413,10 +467,12 @@ export type CrmAppointmentCreateManyInput = {
 export type CrmAppointmentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -425,12 +481,15 @@ export type CrmAppointmentUpdateManyMutationInput = {
 
 export type CrmAppointmentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  opportunityId?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -452,11 +511,14 @@ export type CrmAppointmentOrderByRelationAggregateInput = {
 export type CrmAppointmentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   opportunityId?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  meetingType?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  outcomeNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -468,11 +530,14 @@ export type CrmAppointmentCountOrderByAggregateInput = {
 export type CrmAppointmentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   opportunityId?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  meetingType?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  outcomeNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -484,11 +549,14 @@ export type CrmAppointmentMaxOrderByAggregateInput = {
 export type CrmAppointmentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   opportunityId?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  meetingType?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  outcomeNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -627,29 +695,77 @@ export type EnumCrmAppointmentStatusFieldUpdateOperationsInput = {
   set?: $Enums.CrmAppointmentStatus
 }
 
+export type CrmAppointmentCreateNestedManyWithoutClientInput = {
+  create?: Prisma.XOR<Prisma.CrmAppointmentCreateWithoutClientInput, Prisma.CrmAppointmentUncheckedCreateWithoutClientInput> | Prisma.CrmAppointmentCreateWithoutClientInput[] | Prisma.CrmAppointmentUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.CrmAppointmentCreateOrConnectWithoutClientInput | Prisma.CrmAppointmentCreateOrConnectWithoutClientInput[]
+  createMany?: Prisma.CrmAppointmentCreateManyClientInputEnvelope
+  connect?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+}
+
+export type CrmAppointmentUncheckedCreateNestedManyWithoutClientInput = {
+  create?: Prisma.XOR<Prisma.CrmAppointmentCreateWithoutClientInput, Prisma.CrmAppointmentUncheckedCreateWithoutClientInput> | Prisma.CrmAppointmentCreateWithoutClientInput[] | Prisma.CrmAppointmentUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.CrmAppointmentCreateOrConnectWithoutClientInput | Prisma.CrmAppointmentCreateOrConnectWithoutClientInput[]
+  createMany?: Prisma.CrmAppointmentCreateManyClientInputEnvelope
+  connect?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+}
+
+export type CrmAppointmentUpdateManyWithoutClientNestedInput = {
+  create?: Prisma.XOR<Prisma.CrmAppointmentCreateWithoutClientInput, Prisma.CrmAppointmentUncheckedCreateWithoutClientInput> | Prisma.CrmAppointmentCreateWithoutClientInput[] | Prisma.CrmAppointmentUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.CrmAppointmentCreateOrConnectWithoutClientInput | Prisma.CrmAppointmentCreateOrConnectWithoutClientInput[]
+  upsert?: Prisma.CrmAppointmentUpsertWithWhereUniqueWithoutClientInput | Prisma.CrmAppointmentUpsertWithWhereUniqueWithoutClientInput[]
+  createMany?: Prisma.CrmAppointmentCreateManyClientInputEnvelope
+  set?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  disconnect?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  delete?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  connect?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  update?: Prisma.CrmAppointmentUpdateWithWhereUniqueWithoutClientInput | Prisma.CrmAppointmentUpdateWithWhereUniqueWithoutClientInput[]
+  updateMany?: Prisma.CrmAppointmentUpdateManyWithWhereWithoutClientInput | Prisma.CrmAppointmentUpdateManyWithWhereWithoutClientInput[]
+  deleteMany?: Prisma.CrmAppointmentScalarWhereInput | Prisma.CrmAppointmentScalarWhereInput[]
+}
+
+export type CrmAppointmentUncheckedUpdateManyWithoutClientNestedInput = {
+  create?: Prisma.XOR<Prisma.CrmAppointmentCreateWithoutClientInput, Prisma.CrmAppointmentUncheckedCreateWithoutClientInput> | Prisma.CrmAppointmentCreateWithoutClientInput[] | Prisma.CrmAppointmentUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.CrmAppointmentCreateOrConnectWithoutClientInput | Prisma.CrmAppointmentCreateOrConnectWithoutClientInput[]
+  upsert?: Prisma.CrmAppointmentUpsertWithWhereUniqueWithoutClientInput | Prisma.CrmAppointmentUpsertWithWhereUniqueWithoutClientInput[]
+  createMany?: Prisma.CrmAppointmentCreateManyClientInputEnvelope
+  set?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  disconnect?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  delete?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  connect?: Prisma.CrmAppointmentWhereUniqueInput | Prisma.CrmAppointmentWhereUniqueInput[]
+  update?: Prisma.CrmAppointmentUpdateWithWhereUniqueWithoutClientInput | Prisma.CrmAppointmentUpdateWithWhereUniqueWithoutClientInput[]
+  updateMany?: Prisma.CrmAppointmentUpdateManyWithWhereWithoutClientInput | Prisma.CrmAppointmentUpdateManyWithWhereWithoutClientInput[]
+  deleteMany?: Prisma.CrmAppointmentScalarWhereInput | Prisma.CrmAppointmentScalarWhereInput[]
+}
+
 export type CrmAppointmentCreateWithoutAssigneeInput = {
   id?: string
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  opportunity: Prisma.CrmOpportunityCreateNestedOneWithoutAppointmentsInput
+  opportunity?: Prisma.CrmOpportunityCreateNestedOneWithoutAppointmentsInput
+  client?: Prisma.ComClientCreateNestedOneWithoutCrmAppointmentsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCrmAppointmentsCreatedInput
 }
 
 export type CrmAppointmentUncheckedCreateWithoutAssigneeInput = {
   id?: string
-  opportunityId: string
+  opportunityId?: string | null
+  clientId?: string | null
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   createdById: string
   completedAt?: Date | string | null
@@ -670,26 +786,32 @@ export type CrmAppointmentCreateManyAssigneeInputEnvelope = {
 export type CrmAppointmentCreateWithoutCreatedByInput = {
   id?: string
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  opportunity: Prisma.CrmOpportunityCreateNestedOneWithoutAppointmentsInput
+  opportunity?: Prisma.CrmOpportunityCreateNestedOneWithoutAppointmentsInput
+  client?: Prisma.ComClientCreateNestedOneWithoutCrmAppointmentsInput
   assignee: Prisma.UserCreateNestedOneWithoutCrmAppointmentsAssignedInput
 }
 
 export type CrmAppointmentUncheckedCreateWithoutCreatedByInput = {
   id?: string
-  opportunityId: string
+  opportunityId?: string | null
+  clientId?: string | null
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   assigneeId: string
   completedAt?: Date | string | null
@@ -728,12 +850,15 @@ export type CrmAppointmentScalarWhereInput = {
   OR?: Prisma.CrmAppointmentScalarWhereInput[]
   NOT?: Prisma.CrmAppointmentScalarWhereInput | Prisma.CrmAppointmentScalarWhereInput[]
   id?: Prisma.StringFilter<"CrmAppointment"> | string
-  opportunityId?: Prisma.StringFilter<"CrmAppointment"> | string
+  opportunityId?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
+  clientId?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   title?: Prisma.StringFilter<"CrmAppointment"> | string
+  meetingType?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   startsAt?: Prisma.DateTimeFilter<"CrmAppointment"> | Date | string
   endsAt?: Prisma.DateTimeNullableFilter<"CrmAppointment"> | Date | string | null
   location?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   notes?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
+  outcomeNote?: Prisma.StringNullableFilter<"CrmAppointment"> | string | null
   status?: Prisma.EnumCrmAppointmentStatusFilter<"CrmAppointment"> | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.UuidFilter<"CrmAppointment"> | string
   createdById?: Prisma.UuidFilter<"CrmAppointment"> | string
@@ -761,25 +886,31 @@ export type CrmAppointmentUpdateManyWithWhereWithoutCreatedByInput = {
 export type CrmAppointmentCreateWithoutOpportunityInput = {
   id?: string
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  client?: Prisma.ComClientCreateNestedOneWithoutCrmAppointmentsInput
   assignee: Prisma.UserCreateNestedOneWithoutCrmAppointmentsAssignedInput
   createdBy: Prisma.UserCreateNestedOneWithoutCrmAppointmentsCreatedInput
 }
 
 export type CrmAppointmentUncheckedCreateWithoutOpportunityInput = {
   id?: string
+  clientId?: string | null
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   assigneeId: string
   createdById: string
@@ -814,14 +945,79 @@ export type CrmAppointmentUpdateManyWithWhereWithoutOpportunityInput = {
   data: Prisma.XOR<Prisma.CrmAppointmentUpdateManyMutationInput, Prisma.CrmAppointmentUncheckedUpdateManyWithoutOpportunityInput>
 }
 
-export type CrmAppointmentCreateManyAssigneeInput = {
+export type CrmAppointmentCreateWithoutClientInput = {
   id?: string
-  opportunityId: string
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
+  status?: $Enums.CrmAppointmentStatus
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  opportunity?: Prisma.CrmOpportunityCreateNestedOneWithoutAppointmentsInput
+  assignee: Prisma.UserCreateNestedOneWithoutCrmAppointmentsAssignedInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCrmAppointmentsCreatedInput
+}
+
+export type CrmAppointmentUncheckedCreateWithoutClientInput = {
+  id?: string
+  opportunityId?: string | null
+  title: string
+  meetingType?: string | null
+  startsAt: Date | string
+  endsAt?: Date | string | null
+  location?: string | null
+  notes?: string | null
+  outcomeNote?: string | null
+  status?: $Enums.CrmAppointmentStatus
+  assigneeId: string
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CrmAppointmentCreateOrConnectWithoutClientInput = {
+  where: Prisma.CrmAppointmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.CrmAppointmentCreateWithoutClientInput, Prisma.CrmAppointmentUncheckedCreateWithoutClientInput>
+}
+
+export type CrmAppointmentCreateManyClientInputEnvelope = {
+  data: Prisma.CrmAppointmentCreateManyClientInput | Prisma.CrmAppointmentCreateManyClientInput[]
+  skipDuplicates?: boolean
+}
+
+export type CrmAppointmentUpsertWithWhereUniqueWithoutClientInput = {
+  where: Prisma.CrmAppointmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.CrmAppointmentUpdateWithoutClientInput, Prisma.CrmAppointmentUncheckedUpdateWithoutClientInput>
+  create: Prisma.XOR<Prisma.CrmAppointmentCreateWithoutClientInput, Prisma.CrmAppointmentUncheckedCreateWithoutClientInput>
+}
+
+export type CrmAppointmentUpdateWithWhereUniqueWithoutClientInput = {
+  where: Prisma.CrmAppointmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.CrmAppointmentUpdateWithoutClientInput, Prisma.CrmAppointmentUncheckedUpdateWithoutClientInput>
+}
+
+export type CrmAppointmentUpdateManyWithWhereWithoutClientInput = {
+  where: Prisma.CrmAppointmentScalarWhereInput
+  data: Prisma.XOR<Prisma.CrmAppointmentUpdateManyMutationInput, Prisma.CrmAppointmentUncheckedUpdateManyWithoutClientInput>
+}
+
+export type CrmAppointmentCreateManyAssigneeInput = {
+  id?: string
+  opportunityId?: string | null
+  clientId?: string | null
+  title: string
+  meetingType?: string | null
+  startsAt: Date | string
+  endsAt?: Date | string | null
+  location?: string | null
+  notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   createdById: string
   completedAt?: Date | string | null
@@ -831,12 +1027,15 @@ export type CrmAppointmentCreateManyAssigneeInput = {
 
 export type CrmAppointmentCreateManyCreatedByInput = {
   id?: string
-  opportunityId: string
+  opportunityId?: string | null
+  clientId?: string | null
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   assigneeId: string
   completedAt?: Date | string | null
@@ -847,26 +1046,32 @@ export type CrmAppointmentCreateManyCreatedByInput = {
 export type CrmAppointmentUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  opportunity?: Prisma.CrmOpportunityUpdateOneRequiredWithoutAppointmentsNestedInput
+  opportunity?: Prisma.CrmOpportunityUpdateOneWithoutAppointmentsNestedInput
+  client?: Prisma.ComClientUpdateOneWithoutCrmAppointmentsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsCreatedNestedInput
 }
 
 export type CrmAppointmentUncheckedUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  opportunityId?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -876,12 +1081,15 @@ export type CrmAppointmentUncheckedUpdateWithoutAssigneeInput = {
 
 export type CrmAppointmentUncheckedUpdateManyWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  opportunityId?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -892,26 +1100,32 @@ export type CrmAppointmentUncheckedUpdateManyWithoutAssigneeInput = {
 export type CrmAppointmentUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  opportunity?: Prisma.CrmOpportunityUpdateOneRequiredWithoutAppointmentsNestedInput
+  opportunity?: Prisma.CrmOpportunityUpdateOneWithoutAppointmentsNestedInput
+  client?: Prisma.ComClientUpdateOneWithoutCrmAppointmentsNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsAssignedNestedInput
 }
 
 export type CrmAppointmentUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  opportunityId?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -921,12 +1135,15 @@ export type CrmAppointmentUncheckedUpdateWithoutCreatedByInput = {
 
 export type CrmAppointmentUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  opportunityId?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -936,11 +1153,14 @@ export type CrmAppointmentUncheckedUpdateManyWithoutCreatedByInput = {
 
 export type CrmAppointmentCreateManyOpportunityInput = {
   id?: string
+  clientId?: string | null
   title: string
+  meetingType?: string | null
   startsAt: Date | string
   endsAt?: Date | string | null
   location?: string | null
   notes?: string | null
+  outcomeNote?: string | null
   status?: $Enums.CrmAppointmentStatus
   assigneeId: string
   createdById: string
@@ -952,25 +1172,31 @@ export type CrmAppointmentCreateManyOpportunityInput = {
 export type CrmAppointmentUpdateWithoutOpportunityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  client?: Prisma.ComClientUpdateOneWithoutCrmAppointmentsNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsAssignedNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsCreatedNestedInput
 }
 
 export type CrmAppointmentUncheckedUpdateWithoutOpportunityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -981,11 +1207,86 @@ export type CrmAppointmentUncheckedUpdateWithoutOpportunityInput = {
 
 export type CrmAppointmentUncheckedUpdateManyWithoutOpportunityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
+  assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CrmAppointmentCreateManyClientInput = {
+  id?: string
+  opportunityId?: string | null
+  title: string
+  meetingType?: string | null
+  startsAt: Date | string
+  endsAt?: Date | string | null
+  location?: string | null
+  notes?: string | null
+  outcomeNote?: string | null
+  status?: $Enums.CrmAppointmentStatus
+  assigneeId: string
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CrmAppointmentUpdateWithoutClientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  opportunity?: Prisma.CrmOpportunityUpdateOneWithoutAppointmentsNestedInput
+  assignee?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsAssignedNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCrmAppointmentsCreatedNestedInput
+}
+
+export type CrmAppointmentUncheckedUpdateWithoutClientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
+  assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CrmAppointmentUncheckedUpdateManyWithoutClientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  opportunityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  meetingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCrmAppointmentStatusFieldUpdateOperationsInput | $Enums.CrmAppointmentStatus
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -999,18 +1300,22 @@ export type CrmAppointmentUncheckedUpdateManyWithoutOpportunityInput = {
 export type CrmAppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   opportunityId?: boolean
+  clientId?: boolean
   title?: boolean
+  meetingType?: boolean
   startsAt?: boolean
   endsAt?: boolean
   location?: boolean
   notes?: boolean
+  outcomeNote?: boolean
   status?: boolean
   assigneeId?: boolean
   createdById?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  opportunity?: boolean | Prisma.CrmOpportunityDefaultArgs<ExtArgs>
+  opportunity?: boolean | Prisma.CrmAppointment$opportunityArgs<ExtArgs>
+  client?: boolean | Prisma.CrmAppointment$clientArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["crmAppointment"]>
@@ -1018,18 +1323,22 @@ export type CrmAppointmentSelect<ExtArgs extends runtime.Types.Extensions.Intern
 export type CrmAppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   opportunityId?: boolean
+  clientId?: boolean
   title?: boolean
+  meetingType?: boolean
   startsAt?: boolean
   endsAt?: boolean
   location?: boolean
   notes?: boolean
+  outcomeNote?: boolean
   status?: boolean
   assigneeId?: boolean
   createdById?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  opportunity?: boolean | Prisma.CrmOpportunityDefaultArgs<ExtArgs>
+  opportunity?: boolean | Prisma.CrmAppointment$opportunityArgs<ExtArgs>
+  client?: boolean | Prisma.CrmAppointment$clientArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["crmAppointment"]>
@@ -1037,18 +1346,22 @@ export type CrmAppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Type
 export type CrmAppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   opportunityId?: boolean
+  clientId?: boolean
   title?: boolean
+  meetingType?: boolean
   startsAt?: boolean
   endsAt?: boolean
   location?: boolean
   notes?: boolean
+  outcomeNote?: boolean
   status?: boolean
   assigneeId?: boolean
   createdById?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  opportunity?: boolean | Prisma.CrmOpportunityDefaultArgs<ExtArgs>
+  opportunity?: boolean | Prisma.CrmAppointment$opportunityArgs<ExtArgs>
+  client?: boolean | Prisma.CrmAppointment$clientArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["crmAppointment"]>
@@ -1056,11 +1369,14 @@ export type CrmAppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type CrmAppointmentSelectScalar = {
   id?: boolean
   opportunityId?: boolean
+  clientId?: boolean
   title?: boolean
+  meetingType?: boolean
   startsAt?: boolean
   endsAt?: boolean
   location?: boolean
   notes?: boolean
+  outcomeNote?: boolean
   status?: boolean
   assigneeId?: boolean
   createdById?: boolean
@@ -1069,19 +1385,22 @@ export type CrmAppointmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CrmAppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "opportunityId" | "title" | "startsAt" | "endsAt" | "location" | "notes" | "status" | "assigneeId" | "createdById" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["crmAppointment"]>
+export type CrmAppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "opportunityId" | "clientId" | "title" | "meetingType" | "startsAt" | "endsAt" | "location" | "notes" | "outcomeNote" | "status" | "assigneeId" | "createdById" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["crmAppointment"]>
 export type CrmAppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  opportunity?: boolean | Prisma.CrmOpportunityDefaultArgs<ExtArgs>
+  opportunity?: boolean | Prisma.CrmAppointment$opportunityArgs<ExtArgs>
+  client?: boolean | Prisma.CrmAppointment$clientArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type CrmAppointmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  opportunity?: boolean | Prisma.CrmOpportunityDefaultArgs<ExtArgs>
+  opportunity?: boolean | Prisma.CrmAppointment$opportunityArgs<ExtArgs>
+  client?: boolean | Prisma.CrmAppointment$clientArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type CrmAppointmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  opportunity?: boolean | Prisma.CrmOpportunityDefaultArgs<ExtArgs>
+  opportunity?: boolean | Prisma.CrmAppointment$opportunityArgs<ExtArgs>
+  client?: boolean | Prisma.CrmAppointment$clientArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1089,18 +1408,22 @@ export type CrmAppointmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Typ
 export type $CrmAppointmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CrmAppointment"
   objects: {
-    opportunity: Prisma.$CrmOpportunityPayload<ExtArgs>
+    opportunity: Prisma.$CrmOpportunityPayload<ExtArgs> | null
+    client: Prisma.$ComClientPayload<ExtArgs> | null
     assignee: Prisma.$UserPayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    opportunityId: string
+    opportunityId: string | null
+    clientId: string | null
     title: string
+    meetingType: string | null
     startsAt: Date
     endsAt: Date | null
     location: string | null
     notes: string | null
+    outcomeNote: string | null
     status: $Enums.CrmAppointmentStatus
     assigneeId: string
     createdById: string
@@ -1501,7 +1824,8 @@ readonly fields: CrmAppointmentFieldRefs;
  */
 export interface Prisma__CrmAppointmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  opportunity<T extends Prisma.CrmOpportunityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CrmOpportunityDefaultArgs<ExtArgs>>): Prisma.Prisma__CrmOpportunityClient<runtime.Types.Result.GetResult<Prisma.$CrmOpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  opportunity<T extends Prisma.CrmAppointment$opportunityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CrmAppointment$opportunityArgs<ExtArgs>>): Prisma.Prisma__CrmOpportunityClient<runtime.Types.Result.GetResult<Prisma.$CrmOpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  client<T extends Prisma.CrmAppointment$clientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CrmAppointment$clientArgs<ExtArgs>>): Prisma.Prisma__ComClientClient<runtime.Types.Result.GetResult<Prisma.$ComClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignee<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1535,11 +1859,14 @@ export interface Prisma__CrmAppointmentClient<T, Null = never, ExtArgs extends r
 export interface CrmAppointmentFieldRefs {
   readonly id: Prisma.FieldRef<"CrmAppointment", 'String'>
   readonly opportunityId: Prisma.FieldRef<"CrmAppointment", 'String'>
+  readonly clientId: Prisma.FieldRef<"CrmAppointment", 'String'>
   readonly title: Prisma.FieldRef<"CrmAppointment", 'String'>
+  readonly meetingType: Prisma.FieldRef<"CrmAppointment", 'String'>
   readonly startsAt: Prisma.FieldRef<"CrmAppointment", 'DateTime'>
   readonly endsAt: Prisma.FieldRef<"CrmAppointment", 'DateTime'>
   readonly location: Prisma.FieldRef<"CrmAppointment", 'String'>
   readonly notes: Prisma.FieldRef<"CrmAppointment", 'String'>
+  readonly outcomeNote: Prisma.FieldRef<"CrmAppointment", 'String'>
   readonly status: Prisma.FieldRef<"CrmAppointment", 'CrmAppointmentStatus'>
   readonly assigneeId: Prisma.FieldRef<"CrmAppointment", 'String'>
   readonly createdById: Prisma.FieldRef<"CrmAppointment", 'String'>
@@ -1944,6 +2271,44 @@ export type CrmAppointmentDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many CrmAppointments to delete.
    */
   limit?: number
+}
+
+/**
+ * CrmAppointment.opportunity
+ */
+export type CrmAppointment$opportunityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CrmOpportunity
+   */
+  select?: Prisma.CrmOpportunitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CrmOpportunity
+   */
+  omit?: Prisma.CrmOpportunityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CrmOpportunityInclude<ExtArgs> | null
+  where?: Prisma.CrmOpportunityWhereInput
+}
+
+/**
+ * CrmAppointment.client
+ */
+export type CrmAppointment$clientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ComClient
+   */
+  select?: Prisma.ComClientSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ComClient
+   */
+  omit?: Prisma.ComClientOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ComClientInclude<ExtArgs> | null
+  where?: Prisma.ComClientWhereInput
 }
 
 /**

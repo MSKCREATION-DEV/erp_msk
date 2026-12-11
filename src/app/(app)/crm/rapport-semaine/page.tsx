@@ -16,7 +16,7 @@ import {
 import { STAGE_LABELS, STAGE_ORDER } from "@/lib/crm/labels";
 import {
   buildGoalProgress,
-  loadTeamGoalsForPeriod,
+  loadSummedOperationalGoalsForPeriod,
   resolveGoalsForPeriod,
 } from "@/lib/crm/goals";
 import {
@@ -126,7 +126,15 @@ export default async function CrmRapportPage({
   // Séquentiel — pool Prisma connection_limit=1
   const goals =
     scopeMode === "all"
-      ? await loadTeamGoalsForPeriod(period)
+      ? await loadSummedOperationalGoalsForPeriod(
+          (
+            await listCommercialRoster({
+              mode: "assign",
+              extraIds: [user.id],
+            })
+          ).map((m) => m.id),
+          period,
+        )
       : await resolveGoalsForPeriod(focusOwnerId!, period);
   const weekStats = await computeWeekStats(statsOwnerIds, weekStart);
   const occurredBetween = dateRangeFilter(weekStart, weekSun);
